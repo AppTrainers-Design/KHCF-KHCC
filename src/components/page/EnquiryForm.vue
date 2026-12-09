@@ -13,8 +13,8 @@ import type { DocForm } from '@/data/docs'
  * never for card or medical details, and answers with a reference the visitor can quote.
  */
 const props = defineProps<{ form: DocForm; idPrefix: string }>()
-const { t, tx } = useLocalized()
-const { door } = useDoor()
+const { t, tx, l } = useLocalized()
+const { door, to } = useDoor()
 const { submit } = useEnquiries()
 
 const v = reactive({ name: '', phone: '', email: '', topic: '', message: '', consent: false })
@@ -28,6 +28,7 @@ const errors = computed(() => {
   if (!/^\+?\d[\d\s-]{6,16}$/.test(v.phone.trim())) e.phone = t('form.err.phone')
   if (v.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email.trim())) e.email = t('form.err.email')
   if (!v.topic) e.topic = t('form.err.topic')
+  if (props.form.messageRequired && !v.message.trim()) e.message = l('اكتب تفاصيل الشكوى.', 'Enter the details of your complaint.')
   if (!v.consent) e.consent = t('form.err.consent')
   return e
 })
@@ -93,9 +94,10 @@ function again() {
           <p v-if="show('topic')" :id="id('topic-e')" class="err">{{ show('topic') }}</p>
         </div>
         <div class="f wide">
-          <label :for="id('message')">{{ t('form.message') }} <span class="opt">{{ t('form.optional') }}</span></label>
+          <label :for="id('message')">{{ t('form.message') }} <span v-if="!form.messageRequired" class="opt">{{ t('form.optional') }}</span></label>
           <p v-if="form.caution" :id="id('caution')" class="caution">{{ tx(form.caution) }}</p>
-          <textarea :id="id('message')" v-model="v.message" class="field" rows="4" :aria-describedby="form.caution ? id('caution') : undefined" />
+          <textarea :id="id('message')" v-model="v.message" class="field" rows="4" :aria-required="form.messageRequired" :aria-invalid="!!show('message')" :aria-describedby="[form.caution ? id('caution') : '', show('message') ? id('message-e') : ''].filter(Boolean).join(' ') || undefined" />
+          <p v-if="show('message')" :id="id('message-e')" class="err">{{ show('message') }}</p>
         </div>
         <div class="f wide">
           <label class="check">
@@ -122,7 +124,10 @@ function again() {
         <span class="engraved">{{ t('form.ref') }}</span>
         <strong dir="ltr">{{ sent.ref }}</strong>
       </p>
-      <button type="button" class="btn btn-line mt-5" @click="again">{{ t('form.again') }}</button>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <RouterLink v-if="form.kind === 'cci-complaint'" :to="to(`track?ref=${sent.ref}`)" class="btn btn-ink">{{ l('تابع الشكوى', 'Track complaint') }}</RouterLink>
+        <button type="button" class="btn btn-line" @click="again">{{ t('form.again') }}</button>
+      </div>
     </div>
   </section>
 </template>
@@ -159,13 +164,13 @@ textarea.field {
   resize: vertical;
 }
 .field[aria-invalid='true'] {
-  border-color: #b3261e;
+  border-color: var(--color-err-700);
 }
 .err {
   margin-top: 6px;
   font-size: 14px;
   font-weight: 600;
-  color: #9f1d16;
+  color: var(--color-err-700);
 }
 .caution {
   margin-bottom: 8px;

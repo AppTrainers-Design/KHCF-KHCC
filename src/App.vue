@@ -2,6 +2,8 @@
 import DemoRibbon from '@/components/layout/DemoRibbon.vue'
 import SiteHeader from '@/components/layout/SiteHeader.vue'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
+import ApiLogDrawer from '@/components/layout/ApiLogDrawer.vue'
+import ToastRegion from '@/components/layout/ToastRegion.vue'
 
 // Hash routing owns the URL fragment, so the skip link moves focus itself.
 function skipToContent() {
@@ -17,6 +19,8 @@ function skipToContent() {
     <RouterView />
   </main>
   <SiteFooter />
+  <ApiLogDrawer />
+  <ToastRegion />
 </template>
 
 <style scoped>

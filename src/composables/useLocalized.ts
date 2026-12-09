@@ -16,6 +16,9 @@ export function useLocalized() {
 
   const tx = (value: L10n) => value[current.value] ?? value.ar
 
+  /** Inline bilingual copy for flow screens: `l('تبرّع', 'Donate')`. */
+  const l = (ar: string, en: string) => (isAr.value ? ar : en)
+
   const numberLocale = computed(() => (isAr.value ? 'ar-JO-u-nu-latn' : 'en-JO'))
 
   /** 38 -> "38.000" (fils precision, as JOD prices are written). */
@@ -31,5 +34,5 @@ export function useLocalized() {
   /** "15%" isolated left-to-right, so Arabic text never flips it to "%15". */
   const pct = (value: number) => `⁦${value}%⁩`
 
-  return { t, tx, isAr, locale: current, price, num, date, pct }
+  return { t, tx, l, isAr, locale: current, price, num, date, pct }
 }

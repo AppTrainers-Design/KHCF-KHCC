@@ -83,7 +83,7 @@ const formKey = computed(() => `f-${path.value.replace(/\W+/g, '-')}`)
     <section class="container-page body">
       <div class="courses">
         <div class="main">
-          <DocSections :sections="doc.sections" />
+          <DocSections v-if="doc.sections.length" :sections="doc.sections" />
           <EnquiryForm v-if="doc.form" :key="formKey" :form="doc.form" :id-prefix="formKey" />
         </div>
         <aside class="aside">

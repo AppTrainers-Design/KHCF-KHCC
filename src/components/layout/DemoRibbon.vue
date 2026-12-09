@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { useLocalized } from '@/composables/useLocalized'
 import { useDoor } from '@/composables/useDoor'
+import { useUi } from '@/stores/useUi'
+import { useApiLog } from '@/services/api'
 
 /** Fixed honesty strip: this is a demo, and which of the two entry domains the visitor came in on. */
 const { t } = useLocalized()
 const { domain, to } = useDoor()
+const { apiLogOpen } = useUi()
+const { log } = useApiLog()
 </script>
 
 <template>
@@ -19,6 +23,9 @@ const { domain, to } = useDoor()
         <span class="visually-hidden">{{ t('ribbon.domain') }}: </span>
         <span dir="ltr">{{ domain }}</span>
       </p>
+      <button type="button" class="guide api" :aria-expanded="apiLogOpen" aria-controls="api-log" @click="apiLogOpen = !apiLogOpen">
+        {{ t('ribbon.api') }}<span v-if="log.length" class="count" dir="ltr">{{ log.length }}</span>
+      </button>
       <RouterLink :to="to('guide')" class="guide">{{ t('ribbon.guide') }}</RouterLink>
     </div>
   </div>
@@ -59,6 +66,20 @@ const { domain, to } = useDoor()
   text-decoration: underline;
   text-decoration-color: rgb(255 255 255 / 0.45);
 }
+.api {
+  gap: 6px;
+  white-space: nowrap;
+}
+.count {
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 2px;
+  background: var(--color-brand-100);
+  color: var(--color-brand-950);
+  font-size: 11.5px;
+  text-align: center;
+  text-decoration: none;
+}
 .ribbon :focus-visible {
   outline-color: var(--color-sun-400);
 }
@@ -72,6 +93,16 @@ const { domain, to } = useDoor()
   }
   .short {
     display: inline;
+  }
+}
+@media (width < 40rem) {
+  .row {
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    padding-block: 6px;
+  }
+  .msg {
+    flex-basis: 100%;
   }
 }
 </style>

@@ -11,7 +11,8 @@
     "text": "Prepared for evaluation; not the official website. All names, figures and transactions are illustrative, and no payment details are collected.",
     "domain": "Entry domain",
     "guide": "Evaluator guide",
-    "short": "Not the official website; all data is illustrative."
+    "short": "Not the official website; all data is illustrative.",
+    "api": "API log"
   },
   "a11y": {
     "skip": "Skip to content"
@@ -77,7 +78,8 @@
       "patients": "Patient support",
       "children": "Children's treatment",
       "research": "Research",
-      "tribute": "In honour or memory"
+      "tribute": "In honour or memory",
+      "case": "A specific patient (approved case)"
     }
   },
   "doctor": {
@@ -246,5 +248,28 @@
     "photos": "Photographs",
     "type": "Typefaces and icons",
     "logo": "The joint logo of King Hussein Cancer Foundation and King Hussein Cancer Center belongs to them and is used here only to show the brand on a demo."
+  },
+  "tx": {
+    "history": "Transaction history",
+    "status": {
+      "initiated": "Started",
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "failed": "Not completed",
+      "reversed": "Reversed"
+    },
+    "type": {
+      "donation": "Donation",
+      "cci-new": "New CCI subscription",
+      "cci-renew": "CCI renewal"
+    },
+    "method": {
+      "card": "Card via payment gateway",
+      "efawateercom": "eFAWATEERCOM",
+      "cliq": "CliQ",
+      "cash": "Cash",
+      "pos": "POS terminal",
+      "link": "Payment link"
+    }
   }
 }

@@ -1,5 +1,5 @@
 import type { L10n } from '@/composables/useLocalized'
-import { docs } from './docs'
+import { docs, fixedTitles } from './docs'
 import { campaignList } from './campaigns'
 import { news } from './news'
 import { doctors } from './doctors'
@@ -22,6 +22,14 @@ const both = (l: L10n) => `${l.ar} ${l.en}`
 const door = (path: string) => doorOf(`/ar/${path}`)
 
 export const searchIndex: SearchEntry[] = [
+  ...([
+    ['donate', { ar: 'تبرّع مرة واحدة أو شهرياً.', en: 'Give once or monthly.' }, 'زكاة صدقة دعم المرضى zakat charity gift'],
+    ['cci', { ar: 'اطلب عرض سعر أو اشترك في التأمين.', en: 'Get a quote or enrol in cancer care insurance.' }, 'عائلة قسط policy premium'],
+    ['cci/renew', { ar: 'اعرض سعر التجديد لرقم اشتراكك.', en: 'Get a renewal quote for your policy.' }, 'cci تجديد insurance renewal'],
+    ['account', { ar: 'اعرض إيصالاتك واشتراكاتك.', en: 'View your receipts and policies.' }, 'رقم الهاتف otp login donations'],
+    ['track', { ar: 'تابع حالة التبرع أو الاشتراك أو الشكوى.', en: 'Track a donation, subscription or complaint.' }, 'إيصال reference receipt status'],
+  ] satisfies [string, L10n, string][]).map(([path, text, keys]): SearchEntry =>
+    ({ path, door: 'khcf', type: 'page', title: fixedTitles[path], text, keys })),
   ...Object.entries(docs).map(([path, d]): SearchEntry => {
     const keys =
       d.kind === 'doc'

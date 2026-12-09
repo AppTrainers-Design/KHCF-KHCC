@@ -3,7 +3,7 @@ import { makeRef } from './refs'
 import type { Door } from '@/data/site'
 
 /** Every form a visitor can send from the public site lands in one queue the teams work from. */
-export type EnquiryKind = 'volunteer' | 'siwar' | 'fundraise' | 'corporate' | 'thinkpink' | 'ipo' | 'academy' | 'contact'
+export type EnquiryKind = 'volunteer' | 'siwar' | 'fundraise' | 'corporate' | 'thinkpink' | 'ipo' | 'academy' | 'contact' | 'cci-complaint'
 
 export interface Enquiry {
   ref: string
@@ -26,5 +26,6 @@ export function useEnquiries() {
     enquiries.value = [entry, ...enquiries.value]
     return entry
   }
-  return { enquiries, submit }
+  const byRef = (ref: string) => enquiries.value.find((entry) => entry.ref === ref)
+  return { enquiries, submit, byRef }
 }

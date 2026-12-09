@@ -25,6 +25,7 @@ export interface DocForm {
   topics: L10n[]
   /** A caution printed above the message field. */
   caution?: L10n
+  messageRequired?: boolean
 }
 
 export interface DocAction {
@@ -202,6 +203,30 @@ const serviceDocs = Object.fromEntries(
 /* ── The registry ─────────────────────────────────────────────────────────── */
 
 export const docs: Record<string, PageDoc> = {
+  'cci/complaint': {
+    kind: 'doc',
+    title: { ar: 'شكوى تأمين CCI', en: 'CCI complaint' },
+    lede: {
+      ar: 'أرسل شكواك بشأن الاشتراك أو التجديد أو الدفع. احتفظ بالرقم المرجعي لمتابعتها.',
+      en: 'Send a complaint about enrolment, renewal or payment. Keep the reference to track it.',
+    },
+    sections: [],
+    plate: ['KHCF', { ar: 'تأمين CCI', en: 'CCI cover' }, { ar: 'استقبال الشكاوى', en: 'Complaints' }],
+    form: {
+      kind: 'cci-complaint',
+      title: { ar: 'قدّم شكوى', en: 'Submit a complaint' },
+      text: { ar: 'اختر موضوع الشكوى واترك وسيلة للتواصل.', en: 'Choose a subject and leave a contact number.' },
+      topics: [
+        { ar: 'الاشتراك', en: 'Enrolment' },
+        { ar: 'التجديد', en: 'Renewal' },
+        { ar: 'الدفع أو الإيصال', en: 'Payment or receipt' },
+        { ar: 'استفسار آخر', en: 'Other' },
+      ],
+      caution: { ar: 'استخدم بيانات تجريبية فقط. تجنّب إدخال بيانات طبية أو مالية.', en: 'Use sample details. Leave out medical and financial information.' },
+      messageRequired: true,
+    },
+    related: ['cci', 'cci/renew', 'track'],
+  },
   /* KHCF */
   about: {
     kind: 'doc',
@@ -902,6 +927,9 @@ export const docs: Record<string, PageDoc> = {
 export const fixedTitles: Record<string, L10n> = {
   donate: { ar: 'تبرّع', en: 'Donate' },
   cci: { ar: 'تأمين CCI', en: 'CCI cover' },
+  'cci/renew': { ar: 'جدّد اشتراك CCI', en: 'Renew CCI cover' },
+  account: { ar: 'حسابي', en: 'My account' },
+  track: { ar: 'تتبّع معاملة', en: 'Track a transaction' },
   news: { ar: 'الأخبار', en: 'News' },
   credits: { ar: 'مصادر الصور', en: 'Photo credits' },
   search: { ar: 'البحث', en: 'Search' },

@@ -19,6 +19,13 @@ export const router = createRouter({
     { path: '/:locale(ar|en)/khcc/trials', name: 'trials', component: () => import('@/pages/TrialsPage.vue') },
     { path: '/:locale(ar|en)/search', name: 'search', component: () => import('@/pages/SearchPage.vue') },
     { path: '/:locale(ar|en)/credits', name: 'credits', component: () => import('@/pages/CreditsPage.vue') },
+    { path: '/:locale(ar|en)/donate', name: 'donate', component: () => import('@/pages/DonatePage.vue') },
+    { path: '/:locale(ar|en)/cci', name: 'cci', component: () => import('@/pages/CciPage.vue') },
+    { path: '/:locale(ar|en)/cci/renew', name: 'cci-renew', component: () => import('@/pages/CciRenewPage.vue') },
+    { path: '/:locale(ar|en)/pay/:ref', name: 'pay', component: () => import('@/pages/PayPage.vue') },
+    { path: '/:locale(ar|en)/receipt/:no', name: 'receipt', component: () => import('@/pages/ReceiptPage.vue') },
+    { path: '/:locale(ar|en)/account', name: 'account', component: () => import('@/pages/AccountPage.vue') },
+    { path: '/:locale(ar|en)/track', name: 'track', component: () => import('@/pages/TrackPage.vue') },
     // every CMS page of both doors; paths with no page yet show the "being built" plaque
     { path: '/:locale(ar|en)/:rest(.*)*', name: 'page', component: () => import('@/pages/DocPage.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/ar' },
