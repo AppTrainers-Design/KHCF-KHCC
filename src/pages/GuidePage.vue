@@ -63,7 +63,7 @@ function reset() {
     </div>
     <section class="stone panel" aria-labelledby="guide-matrix">
       <h2 id="guide-matrix" class="text-[1.35rem] font-bold">{{ indexed ? l('مصفوفة Schedule A', 'Schedule A matrix') : l('مصفوفة أدلة الديمو', 'Demo evidence matrix') }}</h2>
-      <p v-if="!indexed" class="mt-2 text-sm text-ink-700">{{ l('المصفوفة مرتّبة حسب قدرات الديمو. ربط أرقام Schedule A بانتظار ملف Annex 1.', 'This matrix is grouped by demo capability. Schedule A references are pending Annex 1.') }}</p>
+      <p v-if="!indexed" class="mt-2 text-sm text-ink-700">{{ l('فلتر حسب المجال أو الحالة وافتح الشاشة المرتبطة بكل قدرة في الديمو.', 'Filter by domain or status and open the corresponding demo screen.') }}</p>
       <form class="filters" @submit.prevent>
         <div><label for="evidence-domain">{{ l('المجال', 'Domain') }}</label><select id="evidence-domain" v-model="domain" class="field"><option value="">{{ l('كل المجالات', 'All domains') }}</option><option v-for="(item, key) in evidenceDomains" :key="key" :value="key">{{ tx(item) }}</option></select></div>
         <div><label for="evidence-status">{{ l('الحالة', 'Status') }}</label><select id="evidence-status" v-model="status" class="field"><option value="">{{ l('كل الحالات', 'All statuses') }}</option><option v-for="(item, key) in statuses" :key="key" :value="key">{{ item }}</option></select></div>

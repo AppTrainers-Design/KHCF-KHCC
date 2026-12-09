@@ -7,7 +7,7 @@ import { DEMO_OTP } from '@/services/identity'
 import { useWorkspaceIdentity, workspaceAccount, WORKSPACE_PASSWORD, type Workspace } from '@/services/workspaceIdentity'
 import PageHero from '@/components/page/PageHero.vue'
 
-const props = defineProps<{ role: Workspace; title: L10n; lede: L10n }>()
+const props = defineProps<{ role: Workspace; title: L10n; lede?: L10n; standalone?: boolean }>()
 const { l, tx, locale } = useLocalized()
 const explain = useServiceError()
 const { accounts, begin, verify, signOut } = useWorkspaceIdentity(props.role)
@@ -19,6 +19,7 @@ const error = ref('')
 const busy = ref(false)
 const codeField = ref<HTMLInputElement | null>(null)
 const heading = ref<HTMLElement | null>(null)
+const workspace = ref<HTMLElement | null>(null)
 const now = ref(Date.now())
 const actor = computed(() => workspaceAccount(props.role, now.value))
 let timer: number | undefined
@@ -32,9 +33,13 @@ function reset() {
   error.value = ''
 }
 
-function leave() {
+async function leave() {
   signOut()
   reset()
+  if (props.standalone) {
+    await nextTick()
+    workspace.value?.querySelector<HTMLElement>('h1')?.focus()
+  }
 }
 
 async function submit() {
@@ -46,7 +51,8 @@ async function submit() {
       await verify(username.value, otp.value)
       reset()
       await nextTick()
-      heading.value?.focus()
+      const signedInHeading = props.standalone ? workspace.value?.querySelector('h1') : heading.value
+      signedInHeading?.focus()
     } else {
       await begin(username.value, password.value)
       password.value = ''
@@ -69,9 +75,10 @@ function expiry(value: string) {
 </script>
 
 <template>
-  <PageHero :title="title" :lede="lede" compact />
-  <section class="container-page workplace">
+  <PageHero v-if="!standalone" :title="title" :lede="lede" compact />
+  <section ref="workspace" :class="standalone ? 'workplace--standalone' : 'container-page workplace'">
     <form v-if="!actor" class="stone entry" @submit.prevent="submit">
+      <slot v-if="standalone" name="sign-in-heading" />
       <h2 class="mb-4 text-[1.35rem] font-bold">{{ l('الدخول بتحقّق ثنائي', 'Two-step sign-in') }}</h2>
       <template v-if="!verifyStep">
         <label for="workspace-user">{{ l('الحساب التجريبي', 'Demo account') }}</label>
@@ -92,16 +99,17 @@ function expiry(value: string) {
         <button type="submit" class="btn btn-ink" :disabled="busy">{{ verifyStep ? l('ادخل', 'Sign in') : l('تابع للتحقق', 'Continue to verification') }}</button>
         <button v-if="verifyStep" type="button" class="btn btn-line" :disabled="busy" @click="reset">{{ l('ارجع للحسابات', 'Back to accounts') }}</button>
       </div>
+      <slot v-if="standalone" name="sign-in-actions" />
     </form>
     <template v-else>
-      <div class="workplace-head">
+      <div v-if="!standalone" class="workplace-head">
         <div>
           <h2 ref="heading" tabindex="-1" class="text-[1.35rem] font-bold">{{ tx(actor) }}</h2>
           <p v-if="actor.expires" class="mt-1 text-sm text-ink-700">{{ l('ينتهي الحساب في', 'Account expires') }} · {{ expiry(actor.expires) }}</p>
         </div>
         <button type="button" class="btn btn-line" @click="leave">{{ l('سجّل الخروج', 'Sign out') }}</button>
       </div>
-      <slot :operator="actor.id" :actor="actor" :key="actor.id" />
+      <slot :operator="actor.id" :actor="actor" :leave="leave" :key="actor.id" />
     </template>
   </section>
 </template>

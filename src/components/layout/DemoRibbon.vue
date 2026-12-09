@@ -15,7 +15,11 @@ const { log } = useApiLog()
   <div class="ribbon">
     <div class="container-page row">
       <p class="msg">
-        <strong class="font-semibold text-white">{{ t('ribbon.label') }}</strong>
+        <span class="demo-entry">
+          <strong class="font-semibold text-white">{{ t('ribbon.label') }}</strong>
+          <span aria-hidden="true"> · </span>
+          <RouterLink :to="to('admin')" class="admin-link">{{ t('footer.admin') }}</RouterLink>
+        </span>
         <span class="long"><span aria-hidden="true"> · </span>{{ t('ribbon.text') }}</span>
         <span class="short"><span aria-hidden="true"> · </span>{{ t('ribbon.short') }}</span>
       </p>
@@ -48,6 +52,20 @@ const { log } = useApiLog()
 .msg {
   flex: 1;
   min-width: 0;
+}
+.demo-entry {
+  white-space: nowrap;
+}
+.admin-link {
+  display: inline-block;
+  padding-block: 3px;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.55);
+}
+.admin-link:hover {
+  text-decoration-color: currentColor;
 }
 .chip {
   padding: 1px 8px;

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted } from 'vue'
+import { useRoute } from 'vue-router'
 import DemoRibbon from '@/components/layout/DemoRibbon.vue'
 import SiteHeader from '@/components/layout/SiteHeader.vue'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
@@ -9,6 +10,8 @@ import { useDoor } from '@/composables/useDoor'
 import { promoteScheduledPages } from '@/services/content'
 
 const { app } = useDoor()
+const route = useRoute()
+const admin = computed(() => route.name === 'admin')
 let scheduleTimer: number | undefined
 onMounted(() => {
   promoteScheduledPages()
@@ -24,12 +27,12 @@ function skipToContent() {
 
 <template>
   <button type="button" class="skip-link" @click="skipToContent">{{ $t('a11y.skip') }}</button>
-  <DemoRibbon />
-  <SiteHeader v-if="!app" />
+  <DemoRibbon v-if="!admin" />
+  <SiteHeader v-if="!app && !admin" />
   <main id="main" tabindex="-1" class="outline-none">
     <RouterView />
   </main>
-  <SiteFooter v-if="!app" />
+  <SiteFooter v-if="!app && !admin" />
   <ApiLogDrawer />
   <ToastRegion />
 </template>
