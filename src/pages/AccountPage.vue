@@ -151,9 +151,11 @@ async function stop(ref: string) {
               <h3 class="font-bold"><bdi>{{ policy.policyNo }}</bdi></h3>
               <p v-if="policy.status === 'pending'" class="mt-1 text-ink-700">{{ l('بانتظار تأكيد الدفع', 'Awaiting payment confirmation') }}</p>
               <template v-else>
-                <p class="mt-1 font-semibold">{{ policy.status === 'active' ? l('اشتراك نشط', 'Active cover') : l('اشتراك منتهي', 'Expired cover') }}</p>
                 <p v-if="policy.end" class="mt-1 text-ink-700">{{ l('نهاية التغطية', 'Coverage end date') }} · {{ date(policy.end, { dateStyle: 'medium' }) }}</p>
-                <RouterLink :to="to(`cci/renew?policy=${policy.policyNo}`)" class="btn btn-ink mt-3">{{ l('جدّد الاشتراك', 'Renew cover') }}</RouterLink>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <RouterLink :to="to(`account/cci/${policy.policyNo}`)" class="btn btn-ink">{{ l('اعرض بطاقة CCI', 'View CCI card') }}</RouterLink>
+                  <RouterLink :to="to(`cci/renew?policy=${policy.policyNo}`)" class="btn btn-line">{{ l('جدّد الاشتراك', 'Renew cover') }}</RouterLink>
+                </div>
               </template>
             </li>
           </ul>

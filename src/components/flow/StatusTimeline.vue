@@ -4,7 +4,7 @@ import type { Transaction } from '@/stores/useTransactions'
 import StatusChip from './StatusChip.vue'
 
 /** The transaction's append-only history: every step, who made it, and when. */
-defineProps<{ tx: Transaction }>()
+defineProps<{ tx: Pick<Transaction, 'history'> }>()
 const { t, tx: localize, locale, l } = useLocalized()
 const time = (iso: string) =>
   new Intl.DateTimeFormat(locale.value === 'ar' ? 'ar-JO-u-nu-latn' : 'en-JO', {

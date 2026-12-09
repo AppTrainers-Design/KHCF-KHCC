@@ -320,7 +320,8 @@ const lede = {
 
         <div v-if="majorRef" class="stone stone--sun part" role="status">
           <p class="text-[1.35rem] font-bold">{{ l('وصل طلبك', 'Request received') }}</p>
-          <p class="mt-1 text-ink-700">{{ l('سيتصل بك مدير علاقات المتبرعين خلال يوم عمل. رقمك المرجعي:', 'A donor relations manager will call you within one working day. Your reference:') }} <strong dir="ltr">{{ majorRef }}</strong></p>
+          <p class="mt-1 text-ink-700">{{ l('حُفظ طلب التواصل في الديمو برقم', 'The demo saved your callback request as') }} <bdi class="font-bold">{{ majorRef }}</bdi></p>
+          <RouterLink :to="to(`track?ref=${majorRef}`)" class="btn btn-ink mt-4">{{ l('تابع الطلب', 'Track request') }}</RouterLink>
         </div>
       </div>
 

@@ -2,7 +2,7 @@ import { call, ServiceError, type CallOptions } from './api'
 import { persisted, refreshPersisted } from '@/stores/persist'
 import { usePolicies, type Member, type Policy } from '@/stores/usePolicies'
 import { accountPhone } from './identity'
-import type { Transaction } from '@/stores/useTransactions'
+import { useTransactions, type Transaction } from '@/stores/useTransactions'
 
 /**
  * KHCF ERP: the system of record. Prices, eligibility, policy numbers, GL postings and official
@@ -36,6 +36,7 @@ export interface Quote {
 const seq = persisted('erp-seq', { receipt: 123, policy: 6120, gl: 118204 })
 const round3 = (n: number) => Math.round(n * 1000) / 1000
 const pad = (n: number, w: number) => String(n).padStart(w, '0')
+const ammanDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Amman', year: 'numeric', month: '2-digit', day: '2-digit' })
 
 function price(members: Member[], renewal: boolean): Quote {
   if (!members.length || members.length > 8) throw new ServiceError('MEMBERS_RANGE', 'A subscription covers 1 to 8 members.')
@@ -103,6 +104,35 @@ export const erp = {
     }, { ...opts, logResponse: ({ policy, quote }) => ({ policyNo: policy.policyNo, quoteId: quote.quoteId, total: quote.total }) })
   },
 
+  getStatus(reference: string) {
+    const { byRef, byReceipt, refresh } = useTransactions()
+    const key = reference.trim().toUpperCase()
+    refresh()
+    const known = byRef(key) ?? byReceipt(key)
+    return call('ERP', 'transaction.status', { reference: key }, () => {
+      refresh()
+      const tx = byRef(key) ?? byReceipt(key)
+      if (!tx) return null
+      const { ref, type, amount, status, payMethod, policyNo, receiptNo, history } = tx
+      return { ref, type, amount, status, payMethod, policyNo, receiptNo, history }
+    }, {
+      correlationId: known?.correlationId,
+      logResponse: (tx) => tx && { ref: tx.ref, status: tx.status, receiptNo: tx.receiptNo },
+    })
+  },
+
+  getPolicyStatus(policyNo: string) {
+    const { byNo, refresh } = usePolicies()
+    return call('ERP', 'cci.policy-status', { policyNo }, () => {
+      refresh()
+      const policy = byNo(policyNo)
+      if (!policy) return null
+      const { start, end } = policy
+      const status = policy.status === 'active' && end && end < ammanDay.format(new Date()) ? 'expired' : policy.status
+      return { policyNo: policy.policyNo, status, start, end }
+    })
+  },
+
   postTransaction(tx: Transaction, opts?: CallOptions) {
     return call('ERP', 'gl.post', { ref: tx.ref, type: tx.type, amount: tx.amount, purpose: tx.purpose, campaign: tx.campaign, channel: tx.channel }, () => {
       if (tx.erpDoc) return { erpDoc: tx.erpDoc, duplicate: true }
@@ -128,12 +158,13 @@ export const erp = {
       const p = byNo(policyNo)
       if (!p) throw new ServiceError('POLICY_NOT_FOUND', 'This policy does not exist.')
       if (p.appliedRefs?.includes(txRef) || p.txRef === txRef) return { policyNo, status: p.status, start: p.start, end: p.end }
-      const start = new Date()
-      const end = new Date(start)
-      end.setFullYear(end.getFullYear() + 1)
-      end.setDate(end.getDate() - 1)
-      upsert({ ...p, status: 'active', start: start.toISOString().slice(0, 10), end: end.toISOString().slice(0, 10), txRef, appliedRefs: [...(p.appliedRefs ?? []), txRef] })
-      return { policyNo, status: 'active', start: start.toISOString().slice(0, 10), end: end.toISOString().slice(0, 10) }
+      const start = ammanDay.format(new Date())
+      const stop = new Date(start)
+      stop.setUTCFullYear(stop.getUTCFullYear() + 1)
+      stop.setUTCDate(stop.getUTCDate() - 1)
+      const end = stop.toISOString().slice(0, 10)
+      upsert({ ...p, status: 'active', start, end, txRef, appliedRefs: [...(p.appliedRefs ?? []), txRef] })
+      return { policyNo, status: 'active', start, end }
     }, { ...opts, idempotencyKey: `activate-${txRef}` })
   },
 
@@ -144,13 +175,14 @@ export const erp = {
       const p = byNo(policyNo)
       if (!p) throw new ServiceError('POLICY_NOT_FOUND', 'This policy does not exist.')
       if (p.appliedRefs?.includes(txRef) || p.txRef === txRef) return { policyNo, status: p.status, end: p.end }
-      const today = new Date()
-      const from = p.end && p.end >= today.toISOString().slice(0, 10) ? new Date(p.end) : today
-      if (from !== today) from.setDate(from.getDate() + 1)
+      const today = ammanDay.format(new Date())
+      const previousEnd = p.end && p.end >= today ? p.end : undefined
+      const from = new Date(previousEnd ?? today)
+      if (previousEnd) from.setUTCDate(from.getUTCDate() + 1)
       const end = new Date(from)
-      end.setFullYear(end.getFullYear() + 1)
-      end.setDate(end.getDate() - 1)
-      upsert({ ...p, status: 'active', end: end.toISOString().slice(0, 10), premium, txRef, appliedRefs: [...(p.appliedRefs ?? []), txRef] })
+      end.setUTCFullYear(end.getUTCFullYear() + 1)
+      end.setUTCDate(end.getUTCDate() - 1)
+      upsert({ ...p, status: 'active', start: previousEnd ? p.start : today, end: end.toISOString().slice(0, 10), premium, txRef, appliedRefs: [...(p.appliedRefs ?? []), txRef] })
       return { policyNo, status: 'active', end: end.toISOString().slice(0, 10) }
     }, { ...opts, idempotencyKey: `renew-${txRef}` })
   },

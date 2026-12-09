@@ -7,6 +7,8 @@ import { useDoor } from '@/composables/useDoor'
 import { useTitle } from '@/composables/useTitle'
 import { useTransactions } from '@/stores/useTransactions'
 import { useEnquiries } from '@/stores/useEnquiries'
+import { erp } from '@/services/erp'
+import { useServiceError } from '@/composables/useServiceError'
 import PageHero from '@/components/page/PageHero.vue'
 import StatusChip from '@/components/flow/StatusChip.vue'
 import StatusTimeline from '@/components/flow/StatusTimeline.vue'
@@ -16,26 +18,45 @@ const route = useRoute()
 const router = useRouter()
 const { t, l, price } = useLocalized()
 const { to } = useDoor()
-const { byRef, byReceipt } = useTransactions()
+const { transactions } = useTransactions()
 const { byRef: enquiryByRef } = useEnquiries()
+const explain = useServiceError()
 useTitle(() => l('تتبّع معاملة', 'Track a transaction'))
 
-const q = ref(String(route.query.ref ?? ''))
-const asked = ref(String(route.query.ref ?? ''))
-watch(() => route.query.ref, (v) => { q.value = String(v ?? ''); asked.value = q.value })
-const found = computed(() => {
-  const key = asked.value.trim().toUpperCase()
-  return key ? (byRef(key) ?? byReceipt(key)) : undefined
-})
-const enquiry = computed(() => enquiryByRef(asked.value.trim().toUpperCase()))
+const asked = computed(() => String(route.query.ref ?? '').trim().toUpperCase())
+const q = ref(asked.value)
+watch(asked, (value) => { q.value = value })
+const enquiry = computed(() => enquiryByRef(asked.value))
+const found = ref<Awaited<ReturnType<typeof erp.getStatus>>>(null)
+const checking = ref(false)
+const error = ref('')
+const refresh = ref(0)
+
+watch([asked, transactions, enquiry, refresh], async ([key, , request], previous, onCleanup) => {
+  if (key !== previous?.[0]) found.value = null
+  error.value = ''
+  checking.value = !!key && !request
+  if (!checking.value) return
+  let cancelled = false
+  onCleanup(() => { cancelled = true })
+  try {
+    const status = await erp.getStatus(key)
+    if (!cancelled) found.value = status
+  } catch (e) {
+    if (!cancelled) error.value = explain(e)
+  } finally {
+    if (!cancelled) checking.value = false
+  }
+}, { immediate: true })
 const enquiryStatus = computed(() => ({
   received: l('تم الاستلام', 'Received'),
   assigned: l('قيد المتابعة', 'In review'),
   closed: l('مغلقة', 'Closed'),
 }))
 function find() {
-  router.replace({ query: q.value.trim() ? { ref: q.value.trim().toUpperCase() } : {} })
-  asked.value = q.value
+  const key = q.value.trim().toUpperCase()
+  if (key === asked.value) refresh.value++
+  else void router.replace({ query: key ? { ref: key } : {} })
 }
 const title = { ar: 'تتبّع معاملة', en: 'Track a transaction' }
 const lede = {
@@ -54,7 +75,9 @@ const lede = {
   </PageHero>
 
   <section class="container-page body" aria-live="polite">
-    <div v-if="asked && !found && !enquiry" class="stone stone--pale p-8">
+    <p v-if="error" class="stone stone--pale p-8 font-semibold text-err-700" role="alert">{{ error }}</p>
+    <p v-else-if="checking && !found" class="stone stone--pale p-8" role="status">{{ l('جارٍ التحقق من حالة المعاملة…', 'Checking the transaction status…') }}</p>
+    <div v-else-if="asked && !found && !enquiry" class="stone stone--pale p-8">
       <p class="text-[1.15rem] font-bold">{{ l('لم نجد معاملة أو طلباً بهذا الرقم.', 'No transaction or request matches this number.') }}</p>
       <p class="mt-1 text-ink-700">{{ l('تأكد من الرقم كما وصلك في الرسالة.', 'Check the number as it reached you in the message.') }}</p>
     </div>
@@ -71,7 +94,7 @@ const lede = {
           <div v-if="found.policyNo"><dt>{{ l('رقم الاشتراك', 'Policy') }}</dt><dd dir="ltr">{{ found.policyNo }}</dd></div>
           <div v-if="found.status === 'confirmed' && found.receiptNo"><dt>{{ l('الإيصال', 'Receipt') }}</dt><dd dir="ltr">{{ found.receiptNo }}</dd></div>
         </dl>
-        <p v-if="found.status === 'pending'" class="warn">{{ l('المعاملة معلّقة: ليست إيصالاً بعد. يصدر الإيصال الرسمي حين يتأكد الدفع.', 'This transaction is pending: it is not a receipt yet. The official receipt is issued once payment is confirmed.') }}</p>
+        <p v-if="found.status === 'pending'" class="warn">{{ l('المعاملة معلّقة. يصدر الإيصال بعد تأكيد الدفع وترحيلها إلى نظام ERP.', 'The transaction is pending. The receipt is issued after payment confirmation and ERP posting.') }}</p>
         <p v-if="found.status === 'failed'" class="bad">{{ l('لم يتم الدفع، ولم يُخصم أي مبلغ.', 'The payment did not go through, and nothing was charged.') }}</p>
         <div class="mt-4 flex flex-wrap gap-2">
           <RouterLink v-if="found.status === 'confirmed' && found.receiptNo" :to="to(`receipt/${found.receiptNo}`)" class="btn btn-ink">{{ l('اعرض الإيصال', 'View the receipt') }}</RouterLink>
