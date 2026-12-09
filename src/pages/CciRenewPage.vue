@@ -15,7 +15,7 @@ import type { PayMethod } from '@/stores/useTransactions'
 const route = useRoute()
 const router = useRouter()
 const { l, t, tx, price, date } = useLocalized()
-const { to } = useDoor()
+const { to, channel } = useDoor()
 const explain = useServiceError()
 const { start, pay } = useFlows()
 const { session } = useIdentity()
@@ -42,7 +42,7 @@ async function lookup() {
   error.value = ''
   quote.value = null
   try {
-    quote.value = await erp.renewalQuote(policyNo.value.trim().toUpperCase(), accountPhone(phone.value))
+    quote.value = await erp.renewalQuote(policyNo.value.trim().toUpperCase(), accountPhone(phone.value), { channel: channel.value })
     await nextTick()
     quoteHeading.value?.focus()
   } catch (e) {
@@ -65,7 +65,7 @@ async function renew() {
   try {
     const { policy, quote } = result
     const { name, phone, email } = policy.holder
-    const entry = start({ type: 'cci-renew', policyNo: policy.policyNo, payer: { name, phone, email }, amount: quote.total, channel: 'web' })
+    const entry = start({ type: 'cci-renew', policyNo: policy.policyNo, payer: { name, phone, email }, amount: quote.total, channel: channel.value })
     await pay(entry.ref, method.value)
     await router.push(to(`pay/${entry.ref}`))
   } catch (e) {
@@ -152,10 +152,10 @@ label {
   padding-top: 20px;
   border-top: 1px solid var(--color-stone-400);
 }
-@media (width >= 40rem) {
+@container flow (width >= 40rem) {
   .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (width >= 64rem) {
+@container flow (width >= 64rem) {
   .renewal { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 }
 </style>

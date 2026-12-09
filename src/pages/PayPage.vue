@@ -73,7 +73,7 @@ const what = computed(() => (tx.value ? t(`tx.type.${tx.value.type}`) : ''))
         <div class="gateway" :aria-labelledby="'gw-title'">
           <p class="gw-bar">
             <Lock :size="14" aria-hidden="true" />
-            <span dir="ltr">{{ tx.payMethod === 'card' ? 'HyperPay' : tx.payMethod === 'cliq' ? 'CliQ' : tx.payMethod === 'efawateercom' ? 'eFAWATEERCOM' : t('tx.method.card') }}</span>
+            <span dir="auto">{{ tx.payMethod === 'card' || tx.payMethod === 'link' ? 'HyperPay' : tx.payMethod ? t(`tx.method.${tx.payMethod}`) : l('الدفع', 'Payment') }}</span>
             <span class="sim">{{ l('محاكاة', 'Simulated') }}</span>
           </p>
           <div class="gw-body">
@@ -81,7 +81,7 @@ const what = computed(() => (tx.value ? t(`tx.type.${tx.value.type}`) : ''))
             <p id="gw-title" class="amount" dir="ltr">{{ price(tx.amount) }} <small>JOD</small></p>
 
             <!-- Card: initiated -->
-            <template v-if="tx.payMethod === 'card' && tx.status === 'initiated'">
+            <template v-if="tx.payMethod === 'card' && tx.status === 'initiated' || tx.payMethod === 'link' && tx.status === 'pending' && !tx.gatewayRef">
               <p class="note">
                 {{ l('اختر نتيجة لاختبار استجابة المنصة لإشعار بوابة الدفع.', 'Choose an outcome to test how the platform handles the gateway callback.') }}
               </p>
@@ -96,7 +96,7 @@ const what = computed(() => (tx.value ? t(`tx.type.${tx.value.type}`) : ''))
               </div>
             </template>
 
-            <template v-else-if="tx.status === 'pending' && (tx.gatewayRef || tx.bankRef)">
+            <template v-else-if="tx.status === 'pending' && (tx.gatewayRef || tx.bankRef || tx.inPersonRef)">
               <p class="pending-note" role="status">{{ l('وصل تأكيد الدفع. الإيصال بانتظار ترحيل المعاملة في ERP.', 'Payment confirmed. The receipt is waiting for ERP posting.') }}</p>
               <button type="button" class="btn btn-ink mt-3" :disabled="!!busy" @click="resume">
                 {{ busy ? l('يُرحَّل إلى ERP…', 'Posting to ERP…') : l('تابع إصدار الإيصال', 'Continue to issue receipt') }}
@@ -128,6 +128,7 @@ const what = computed(() => (tx.value ? t(`tx.type.${tx.value.type}`) : ''))
             </template>
 
             <!-- Failed -->
+            <p v-else-if="tx.status === 'initiated' && (tx.payMethod === 'cash' || tx.payMethod === 'pos')" class="note">{{ l('يتولّى الوكيل تسجيل هذا الدفع.', 'The agent records this payment in the workspace.') }}</p>
             <template v-else-if="tx.status === 'failed' || tx.status === 'initiated'">
               <p v-if="tx.status === 'failed'" class="fail" role="alert">
                 <CircleX :size="20" aria-hidden="true" />
@@ -136,8 +137,8 @@ const what = computed(() => (tx.value ? t(`tx.type.${tx.value.type}`) : ''))
               <p class="mt-4 text-[15px] font-semibold">{{ l('اختر طريقة الدفع', 'Choose a payment method') }}</p>
               <div class="outcomes">
                 <button type="button" class="btn btn-ink" :disabled="!!busy" @click="retry('card')">{{ l('بطاقة', 'Card') }}</button>
-                <button v-if="tx.frequency !== 'monthly'" type="button" class="btn btn-line" :disabled="!!busy" @click="retry('efawateercom')">eFAWATEERCOM</button>
-                <button v-if="tx.frequency !== 'monthly'" type="button" class="btn btn-line" :disabled="!!busy" @click="retry('cliq')">CliQ</button>
+                <button v-if="tx.frequency !== 'monthly' && tx.payMethod !== 'link'" type="button" class="btn btn-line" :disabled="!!busy" @click="retry('efawateercom')">eFAWATEERCOM</button>
+                <button v-if="tx.frequency !== 'monthly' && tx.payMethod !== 'link'" type="button" class="btn btn-line" :disabled="!!busy" @click="retry('cliq')">CliQ</button>
               </div>
             </template>
 
@@ -179,7 +180,7 @@ const what = computed(() => (tx.value ? t(`tx.type.${tx.value.type}`) : ''))
   gap: 10px;
   align-items: start;
 }
-@media (width >= 64rem) {
+@container flow (width >= 64rem) {
   .grid {
     grid-template-columns: 7fr 5fr;
   }

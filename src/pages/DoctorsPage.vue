@@ -3,6 +3,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useLocalized } from '@/composables/useLocalized'
+import { useDoor } from '@/composables/useDoor'
 import { useTitle } from '@/composables/useTitle'
 import { useDoctors } from '@/composables/useDoctors'
 import { norm } from '@/composables/search'
@@ -18,6 +19,7 @@ import DoctorCard from '@/components/page/DoctorCard.vue'
 const route = useRoute()
 const router = useRouter()
 const { t, tx, num } = useLocalized()
+const { app } = useDoor()
 const { specialtyName } = useDoctors()
 useTitle(() => t('doctors.title'))
 
@@ -105,7 +107,7 @@ const lede = {
       <button v-if="q || specialty || language || newOnly" type="button" class="link min-h-11" @click="reset">{{ t('doctors.reset') }}</button>
     </div>
     <div v-if="results.length" class="courses">
-      <DoctorCard v-for="(d, i) in results" :key="d.id" :doctor="d" :alt="i % 2 === 1" class="col-span-12 sm:col-span-6 lg:col-span-4" />
+      <DoctorCard v-for="(d, i) in results" :key="d.id" :doctor="d" :alt="i % 2 === 1" :class="app ? 'col-span-12' : 'col-span-12 sm:col-span-6 lg:col-span-4'" />
     </div>
     <div v-else class="stone stone--pale none">
       <p class="text-[1.1rem] font-bold">{{ t('doctors.none') }}</p>
@@ -121,7 +123,7 @@ const lede = {
   gap: 12px;
   margin-top: 22px;
 }
-@media (width >= 48rem) {
+@container flow (width >= 48rem) {
   .filters {
     grid-template-columns: 1.4fr 1fr 1fr;
     align-items: end;

@@ -13,21 +13,24 @@ import CitySkyline from '@/components/stone/CitySkyline.vue'
  * door's home, and the page's name carved into one plaque. A `side` slot sets a second block
  * beside it (an action, a photo, a figure).
  */
-const props = defineProps<{ title: L10n; lede?: L10n; tone?: 'pink' | 'gold' }>()
+const props = defineProps<{ title: L10n; lede?: L10n; tone?: 'pink' | 'gold'; compact?: boolean }>()
 const { tx, t } = useLocalized()
-const { door, to } = useDoor()
+const { door, to, app } = useDoor()
 const route = useRoute()
 const slots = useSlots()
 
-const here = computed(() => route.path.replace(/^\/(ar|en)\/?/, ''))
-const trail = computed(() => trailOf(here.value, door.value).filter((c) => c.path !== here.value))
+const here = computed(() => route.path.replace(/^\/(ar|en)\/(?:app(?:\/|$))?/, '').replace(/^\/(ar|en)$/, ''))
+const trail = computed(() => {
+  const ancestors = trailOf(here.value, door.value).filter((entry) => entry.path !== here.value)
+  return app.value ? [{ path: '', title: { ar: 'التطبيق', en: 'App home' } }, ...ancestors.slice(1)] : ancestors
+})
 </script>
 
 <template>
-  <section class="sky on-sky" aria-labelledby="page-title">
+  <section class="sky on-sky" :class="{ 'sky--compact': app || compact }" aria-labelledby="page-title">
     <CitySkyline />
     <div class="container-page hero">
-      <nav :aria-label="t('page.trail')" class="trail">
+      <nav v-if="!app || here" :aria-label="t('page.trail')" class="trail">
         <ol>
           <li v-for="c in trail" :key="c.path">
             <RouterLink :to="to(c.path)">{{ tx(c.title) }}</RouterLink>
@@ -111,7 +114,7 @@ const trail = computed(() => trailOf(here.value, door.value).filter((c) => c.pat
   flex-direction: column;
   gap: 10px;
 }
-@media (width >= 64rem) {
+@container flow (width >= 64rem) {
   .plaque {
     grid-column: span 9;
   }
@@ -147,4 +150,10 @@ const trail = computed(() => trailOf(here.value, door.value).filter((c) => c.pat
   line-height: 1.9;
   color: var(--color-ink-700);
 }
+.sky--compact { padding-top: 10px; }
+.sky--compact .hero { padding-bottom: 28px; }
+.sky--compact .trail ol { margin-bottom: 9px; }
+.sky--compact .plaque { padding: clamp(20px, 4cqi, 30px); }
+.sky--compact .title { font-size: clamp(1.9rem, 5.8cqi, 2.6rem); }
+.sky--compact .lede { margin-top: 9px; font-size: 15.5px; line-height: 1.75; }
 </style>

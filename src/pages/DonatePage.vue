@@ -23,7 +23,7 @@ import PageHero from '@/components/page/PageHero.vue'
 const route = useRoute()
 const router = useRouter()
 const { t, tx, l, num, price } = useLocalized()
-const { to } = useDoor()
+const { to, channel } = useDoor()
 const { start, pay } = useFlows()
 const { submit: enquire } = useEnquiries()
 const explain = useServiceError()
@@ -139,7 +139,7 @@ async function submit() {
     const tx = start({
       type: 'donation',
       amount: amount.value,
-      channel: 'web',
+      channel: channel.value,
       purpose: v.purpose,
       campaign: campaign.value?.slug,
       frequency: v.frequency,
@@ -373,7 +373,7 @@ const lede = {
   flex-direction: column;
   gap: 10px;
 }
-@media (width >= 64rem) {
+@container flow (width >= 64rem) {
   .main {
     grid-column: span 8;
   }
@@ -458,7 +458,7 @@ const lede = {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
-@media (width >= 40rem) {
+@container flow (width >= 40rem) {
   .amounts {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
@@ -504,7 +504,7 @@ const lede = {
   display: grid;
   gap: 14px;
 }
-@media (width >= 40rem) {
+@container flow (width >= 40rem) {
   .grid-2 {
     grid-template-columns: 1fr 1fr;
   }
@@ -521,7 +521,7 @@ const lede = {
   gap: 12px;
   margin-top: 8px;
 }
-@media (width >= 40rem) {
+@container flow (width >= 40rem) {
   .zakat {
     grid-template-columns: 1fr 1fr;
   }

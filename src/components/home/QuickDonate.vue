@@ -154,7 +154,7 @@ function submit() {
   outline: 2.5px solid var(--color-brand-600);
   outline-offset: 2px;
 }
-@media (width < 30rem) {
+@container flow (width < 30rem) {
   .amounts {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

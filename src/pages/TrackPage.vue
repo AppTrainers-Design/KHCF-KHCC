@@ -132,7 +132,7 @@ const lede = {
   gap: 10px;
   align-items: start;
 }
-@media (width >= 64rem) {
+@container flow (width >= 64rem) {
   .grid {
     grid-template-columns: 1fr 1fr;
   }

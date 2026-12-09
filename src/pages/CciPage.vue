@@ -21,7 +21,7 @@ import RelatedLinks from '@/components/page/RelatedLinks.vue'
  */
 const router = useRouter()
 const { l, num, price, isAr } = useLocalized()
-const { to } = useDoor()
+const { to, channel } = useDoor()
 const { start, pay } = useFlows()
 const explain = useServiceError()
 useTitle(() => l('تأمين CCI', 'CCI cover'))
@@ -54,7 +54,7 @@ async function getQuote() {
   if (ageErr.value) return
   busy.value = true
   try {
-    quote.value = await erp.quoteCci(rows.map((r) => ({ name: r.name, relation: r.relation, age: Number(r.age) })))
+    quote.value = await erp.quoteCci(rows.map((r) => ({ name: r.name, relation: r.relation, age: Number(r.age) })), { channel: channel.value })
     await nextTick()
     quoteHeading.value?.focus()
   } catch (e) {
@@ -103,8 +103,8 @@ async function enrol() {
     rows[0].name = h.name.trim()
     const q: Quote = { ...quote.value, lines: quote.value.lines.map((line, i) => ({ ...line, name: rows[i].name.trim() })) }
     const holder = { name: h.name.trim(), nationalId: h.nationalId.trim(), phone: h.phone.trim(), email: h.email.trim() }
-    const { policyNo } = await erp.enrollCci(q, holder)
-    const tx = start({ type: 'cci-new', amount: q.total, channel: 'web', payer: { name: holder.name, phone: holder.phone, email: holder.email }, policyNo })
+    const { policyNo } = await erp.enrollCci(q, holder, { channel: channel.value })
+    const tx = start({ type: 'cci-new', amount: q.total, channel: channel.value, payer: { name: holder.name, phone: holder.phone, email: holder.email }, policyNo })
     await pay(tx.ref, h.method)
     await router.push(to(`pay/${tx.ref}`))
   } catch (e) {
@@ -265,7 +265,7 @@ const faq = computed(() => [
   flex-direction: column;
   gap: 10px;
 }
-@media (width >= 64rem) {
+@container flow (width >= 64rem) {
   .main {
     grid-column: span 8;
   }
@@ -369,7 +369,7 @@ td {
   display: grid;
   gap: 14px;
 }
-@media (width >= 40rem) {
+@container flow (width >= 40rem) {
   .grid-2 {
     grid-template-columns: 1fr 1fr;
   }
@@ -378,7 +378,7 @@ td {
   display: grid;
   gap: 8px;
 }
-@media (width >= 40rem) {
+@container flow (width >= 40rem) {
   .methods {
     grid-template-columns: repeat(3, 1fr);
   }

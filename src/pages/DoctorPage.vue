@@ -121,7 +121,7 @@ const bio = computed(() => {
 .aside {
   grid-column: 1 / -1;
 }
-@media (width >= 64rem) {
+@container flow (width >= 64rem) {
   .profile {
     grid-column: span 8;
   }

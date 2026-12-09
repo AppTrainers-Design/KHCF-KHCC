@@ -18,7 +18,8 @@ export interface Message {
 
 const outbox = persisted<Message[]>('outbox', [])
 const provider = persisted<Provider>('notify-provider', 'local-gateway')
+const pushAccounts = persisted<string[]>('push-accounts', [])
 
 export function useNotifications() {
-  return { outbox, provider }
+  return { outbox, provider, pushAccounts }
 }

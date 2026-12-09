@@ -7,12 +7,19 @@ import type { Locale } from '@/i18n'
 export function useDoor() {
   const route = useRoute()
   const locale = computed(() => ((route.params.locale as string) || 'ar') as Locale)
-  const door = computed<Door>(() => doorOf(route.path))
+  const app = computed(() => route.meta.app === true)
+  const channel = computed(() => app.value ? 'app' as const : 'web' as const)
+  const door = computed<Door>(() => doorOf(route.path.replace(/^\/(ar|en)\/app(?=\/|$)/, '/$1')))
   const other = computed<Door>(() => (door.value === 'khcf' ? 'khcc' : 'khcf'))
   const domain = computed(() => DOMAINS[door.value])
 
   /** `to('khcc/doctors')` → `/ar/khcc/doctors`; `to('')` → `/ar`. */
-  const to = (path: string) => (path ? `/${locale.value}/${path}` : `/${locale.value}`)
+  const website = (path: string) => (path ? `/${locale.value}/${path}` : `/${locale.value}`)
+  const to = (path: string) => {
+    const journey = /^(?:donate|cci(?:\/(?:renew|complaint))?|pay\/[^/]+|receipt\/[^/]+|account(?:\/cci\/[^/]+)?|track|khcc\/doctors(?:\/[^/]+)?)$/
+    if (app.value && (!path || journey.test(path.split('?')[0]))) return website(path ? `app/${path}` : 'app')
+    return website(path)
+  }
 
   /** The same page in the other language. */
   const switchLocale = computed(() => {
@@ -20,5 +27,5 @@ export function useDoor() {
     return { path: route.path.replace(/^\/(ar|en)/, `/${next}`), query: route.query }
   })
 
-  return { locale, door, other, domain, to, switchLocale }
+  return { locale, door, other, domain, app, channel, to, website, switchLocale }
 }

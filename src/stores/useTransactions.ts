@@ -35,6 +35,8 @@ export interface Transaction {
   billNo?: string
   gatewayRef?: string
   bankRef?: string
+  inPersonRef?: string
+  cashSessionId?: string
   policyNo?: string
   partner?: string
   operator?: string

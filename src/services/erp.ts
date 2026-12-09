@@ -134,7 +134,10 @@ export const erp = {
   },
 
   postTransaction(tx: Transaction, opts?: CallOptions) {
-    return call('ERP', 'gl.post', { ref: tx.ref, type: tx.type, amount: tx.amount, purpose: tx.purpose, campaign: tx.campaign, channel: tx.channel }, () => {
+    return call('ERP', 'gl.post', {
+      ref: tx.ref, type: tx.type, amount: tx.amount, purpose: tx.purpose, campaign: tx.campaign,
+      channel: tx.channel, operator: tx.operator, partner: tx.partner, cashSession: tx.cashSessionId,
+    }, () => {
       if (tx.erpDoc) return { erpDoc: tx.erpDoc, duplicate: true }
       refreshPersisted(seq)
       seq.value = { ...seq.value, gl: seq.value.gl + 1 }

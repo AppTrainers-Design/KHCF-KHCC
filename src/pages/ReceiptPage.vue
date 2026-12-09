@@ -95,6 +95,7 @@ async function resend(channel: 'sms' | 'email' | 'whatsapp') {
           <div><dt>{{ l('قيد ERP', 'ERP posting') }}</dt><dd dir="ltr">{{ r.erpDoc }}</dd></div>
           <div v-if="r.gatewayRef"><dt>{{ l('مرجع البوابة', 'Gateway ref') }}</dt><dd dir="ltr">{{ r.gatewayRef }}</dd></div>
           <div v-if="r.bankRef"><dt>{{ l('مرجع البنك', 'Bank ref') }}</dt><dd dir="ltr">{{ r.bankRef }}</dd></div>
+          <div v-if="r.inPersonRef"><dt>{{ l('مرجع التحصيل', 'Collection reference') }}</dt><dd dir="ltr">{{ r.inPersonRef }}</dd></div>
         </dl>
 
         <footer class="rc-foot">
@@ -156,7 +157,7 @@ async function resend(channel: 'sms' | 'email' | 'whatsapp') {
   gap: 0 32px;
   margin-top: 16px;
 }
-@media (width >= 40rem) {
+@container flow (width >= 40rem) {
   .rc-grid {
     grid-template-columns: 1fr 1fr;
   }

@@ -13,6 +13,9 @@ const platform = [
   { key: 'track', path: 'track' },
   { key: 'privacy', path: 'privacy' },
   { key: 'credits', path: 'credits' },
+  { key: 'app', path: 'app' },
+  { key: 'agent', path: 'agent' },
+  { key: 'partner', path: 'partner' },
 ]
 </script>
 

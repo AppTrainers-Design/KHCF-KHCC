@@ -28,7 +28,7 @@ const route = useRoute()
 const { t, tx, num, isAr } = useLocalized()
 const { to } = useDoor()
 
-const path = computed(() => route.path.replace(/^\/(ar|en)\/?/, '').replace(/\/$/, ''))
+const path = computed(() => route.path.replace(/^\/(ar|en)\/(?:app\/)?/, '').replace(/\/$/, ''))
 const page = computed(() => docs[path.value])
 const doc = computed(() => (page.value?.kind === 'doc' ? page.value : undefined))
 const index = computed(() => (page.value?.kind === 'index' ? page.value : undefined))
@@ -136,7 +136,7 @@ const formKey = computed(() => `f-${path.value.replace(/\W+/g, '-')}`)
   flex-direction: column;
   gap: 10px;
 }
-@media (width >= 64rem) {
+@container flow (width >= 64rem) {
   .main {
     grid-column: span 8;
   }

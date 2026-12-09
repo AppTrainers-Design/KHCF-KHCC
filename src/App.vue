@@ -4,6 +4,9 @@ import SiteHeader from '@/components/layout/SiteHeader.vue'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
 import ApiLogDrawer from '@/components/layout/ApiLogDrawer.vue'
 import ToastRegion from '@/components/layout/ToastRegion.vue'
+import { useDoor } from '@/composables/useDoor'
+
+const { app } = useDoor()
 
 // Hash routing owns the URL fragment, so the skip link moves focus itself.
 function skipToContent() {
@@ -14,16 +17,18 @@ function skipToContent() {
 <template>
   <button type="button" class="skip-link" @click="skipToContent">{{ $t('a11y.skip') }}</button>
   <DemoRibbon />
-  <SiteHeader />
+  <SiteHeader v-if="!app" />
   <main id="main" tabindex="-1" class="outline-none">
     <RouterView />
   </main>
-  <SiteFooter />
+  <SiteFooter v-if="!app" />
   <ApiLogDrawer />
   <ToastRegion />
 </template>
 
 <style scoped>
+#main { container: flow / inline-size; }
+
 .skip-link {
   position: fixed;
   inset-inline-start: 16px;

@@ -206,7 +206,7 @@ label {
 .records li:last-child {
   padding-bottom: 0;
 }
-@media (width >= 64rem) {
+@container flow (width >= 64rem) {
   .ledger { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 }
 </style>

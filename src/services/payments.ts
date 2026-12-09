@@ -47,4 +47,11 @@ export const payments = {
       settled: true,
     }), { ...opts, idempotencyKey: `notice-${tx.ref}` })
   },
+
+  inPerson(tx: Transaction, method: 'cash' | 'pos', terminalRef: string, opts?: CallOptions) {
+    const system = method === 'cash' ? 'CashDesk' : 'POS'
+    return call(system, 'payment.confirm', { ref: tx.ref, amount: tx.amount, operator: tx.operator, session: tx.cashSessionId, terminalRef: terminalRef || undefined }, () => ({
+      reference: method === 'cash' ? `CASH-${tx.ref}` : terminalRef,
+    }), { ...opts, idempotencyKey: `in-person-${tx.ref}` })
+  },
 }

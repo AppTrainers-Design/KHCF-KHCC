@@ -5,6 +5,8 @@ import { X } from 'lucide-vue-next'
 import { useLocalized } from '@/composables/useLocalized'
 import { useUi } from '@/stores/useUi'
 import { useApiLog } from '@/services/api'
+import { setDemoProvider } from '@/services/notify'
+import { useNotifications, type Provider } from '@/stores/useNotifications'
 
 /**
  * The evaluator's window onto the shared service layer: every simulated call to the ERP, the
@@ -15,6 +17,19 @@ const { apiLogOpen } = useUi()
 const { log, clear } = useApiLog()
 const panel = ref<HTMLDialogElement | null>(null)
 const open = ref<string | null>(null)
+const { provider } = useNotifications()
+const changingProvider = ref(false)
+
+async function changeProvider(event: Event) {
+  const value = (event.target as HTMLSelectElement).value as Provider
+  if (value === provider.value || changingProvider.value) return
+  changingProvider.value = true
+  try {
+    await setDemoProvider(value)
+  } finally {
+    changingProvider.value = false
+  }
+}
 
 watch(apiLogOpen, (visible) => {
   if (visible && !panel.value?.open) panel.value?.showModal()
@@ -39,6 +54,13 @@ const json = (v: unknown) => JSON.stringify(v, null, 2)
         <X :size="20" aria-hidden="true" />
       </button>
     </header>
+    <div class="provider">
+      <label for="notify-provider">{{ l('مزوّد الرسائل في المحاكاة', 'Demo messaging provider') }}</label>
+      <select id="notify-provider" class="field" :value="provider" :disabled="changingProvider" @change="changeProvider">
+        <option value="local-gateway">{{ l('المزوّد المحلي', 'Local gateway') }}</option>
+        <option value="infobip">Infobip</option>
+      </select>
+    </div>
     <div class="tools">
       <span class="text-[13px] font-semibold">{{ l(`${log.length} نداء`, `${log.length} calls`) }}</span>
       <button v-if="log.length" type="button" class="link min-h-9 text-[13px]" @click="clear">{{ l('امسح السجل', 'Clear log') }}</button>
@@ -107,6 +129,16 @@ const json = (v: unknown) => JSON.stringify(v, null, 2)
   align-items: center;
   justify-content: space-between;
   padding: 8px 20px;
+}
+.provider {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--color-stone-400);
+}
+.provider label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
 }
 .empty {
   padding: 8px 20px;

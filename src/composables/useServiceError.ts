@@ -15,6 +15,13 @@ export function useServiceError() {
       PHONE_INVALID: l('اكتب رقم هاتف صحيحاً.', 'Enter a valid phone number.'),
       QUOTE_EXPIRED: l('انتهت صلاحية عرض السعر. اطلب سعراً جديداً.', 'The quote has expired. Request a new price.'),
       PAYMENT_STATE: l('تغيّرت حالة المعاملة. راجع الحالة الحالية قبل المتابعة.', 'The transaction status changed. Check its current status before continuing.'),
+      WORKSPACE_AUTH: l('سجّل الدخول لمساحة العمل من جديد.', 'Sign in to the workspace again.'),
+      WORKSPACE_EXPIRED: l('انتهت صلاحية حساب المتطوّع.', 'The temporary volunteer account has expired.'),
+      WORKSPACE_CREDENTIALS: l('تأكد من اسم المستخدم وكلمة المرور.', 'Check the username and password.'),
+      REFERRAL_INVALID: l('رابط الإحالة غير صالح.', 'This referral link is invalid.'),
+      CASH_SESSION: l('تحقّق من العهدة النقدية والمعاملات المعلّقة قبل المتابعة.', 'Check the cash session and any pending payments before continuing.'),
+      POS_REF: l('استخدم مرجع POS صالحاً لم يُسجّل من قبل.', 'Use a valid POS reference that has not been recorded before.'),
+      OFFLINE: l('استعد الاتصال قبل اعتماد المعاملة. يمكنك حفظ مسودة.', 'Reconnect before completing the transaction. You can save a draft.'),
     }
     return m[code] ?? l('تعذّر إكمال الطلب الآن. حاول مرة أخرى بعد قليل.', 'The request could not be completed. Try again in a moment.')
   }
