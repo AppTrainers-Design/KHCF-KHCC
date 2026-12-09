@@ -109,5 +109,142 @@
     "institution": "Institution",
     "kind": "Kind",
     "status": "Status"
+  },
+  "page": {
+    "trail": "Breadcrumb",
+    "related": "Related pages",
+    "reviewed": "Last reviewed",
+    "owner": "Content owner",
+    "team": "The service’s doctors",
+    "teamAll": "All doctors in this specialty"
+  },
+  "form": {
+    "name": "Full name",
+    "phone": "Phone number",
+    "email": "Email",
+    "optional": "(optional)",
+    "topic": "Subject",
+    "choose": "Choose",
+    "message": "Your message",
+    "consent": "I agree that the team may contact me about this request only.",
+    "send": "Send request",
+    "demo": "In this demo the request is kept in your browser only.",
+    "sent": "Request received",
+    "sentText": "The right team will contact you. Keep the reference number to follow up.",
+    "ref": "Reference number",
+    "again": "Send another request",
+    "err": {
+      "name": "Enter your name.",
+      "phone": "Enter a valid phone number, such as 0791234567.",
+      "email": "Enter a valid email address or leave it blank.",
+      "topic": "Choose a subject.",
+      "consent": "We need your agreement to contact you."
+    }
+  },
+  "doctors": {
+    "title": "Find a doctor",
+    "language": "Doctor’s language",
+    "anyLanguage": "Any language",
+    "newOnly": "Taking new patients only",
+    "count": "No doctors | 1 doctor | {n} doctors",
+    "none": "No doctor matches your search.",
+    "noneHint": "Try a shorter name or another specialty.",
+    "reset": "Clear search",
+    "languages": "Languages",
+    "clinics": "Clinic days",
+    "demo": "Demo profile: not a real doctor",
+    "demoNote": "Demo profiles with shortened names that belong to no real doctor.",
+    "book": "Book an appointment",
+    "bookText": "Appointments are booked in My KHCC, or through registration for new patients.",
+    "bookReferral": "This doctor sees patients on referral from another doctor. Ask your doctor to refer you.",
+    "bookCta": "Book in My KHCC",
+    "about": "About",
+    "focus": "Areas of focus",
+    "trials": "Trials led",
+    "bio": "{rank} in {specialty} at King Hussein Cancer Center, focusing on {focus} within a multidisciplinary team.",
+    "bioF": "{rank} in {specialty} at King Hussein Cancer Center, focusing on {focus} within a multidisciplinary team.",
+    "rank": {
+      "consultant": "Consultant",
+      "consultantF": "Consultant",
+      "specialist": "Specialist",
+      "specialistF": "Specialist"
+    },
+    "lang": {
+      "ar": "Arabic",
+      "en": "English",
+      "fr": "French",
+      "de": "German"
+    },
+    "day": {
+      "sun": "Sunday",
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday"
+    },
+    "trialsF": "Trials led"
+  },
+  "campaign": {
+    "of": "of a {goal} {currency} goal, {pct}",
+    "donors": "{n} donors",
+    "give": "Give to this campaign",
+    "illustrative": "Illustrative figures for the demo.",
+    "uses": "What your gift does",
+    "usesNote": "Illustrative examples; gifts fund the campaign’s purposes as the Foundation sets them.",
+    "share": "Campaign link",
+    "shareText": "Every gift that comes through this link or its QR code is attributed to the campaign through to the receipt.",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "qr": "QR code for the campaign link {link}"
+  },
+  "news": {
+    "title": "News",
+    "read": "Read the story"
+  },
+  "trials": {
+    "title": "Clinical trials",
+    "query": "Trial number or topic",
+    "statusLabel": "Status",
+    "anyStatus": "Any status",
+    "count": "No trials | 1 trial | {n} trials",
+    "none": "No trial matches your search.",
+    "eligibility": "Who can take part",
+    "lead": "Lead doctor",
+    "irb": "IRB approval",
+    "ask": "Taking part in any trial is decided with your treating doctor and needs your written consent. Talk to your doctor if a trial looks right for you.",
+    "status": {
+      "recruiting": "Recruiting",
+      "upcoming": "Opening soon",
+      "closed": "Closed"
+    },
+    "phase": {
+      "I": "Phase I",
+      "II": "Phase II",
+      "III": "Phase III",
+      "obs": "Observational"
+    }
+  },
+  "search": {
+    "title": "Search",
+    "label": "Search the platform",
+    "placeholder": "Search for a campaign, service, doctor…",
+    "try": "Try:",
+    "count": "No results | 1 result | {n} results",
+    "none": "Nothing matches your search.",
+    "noneHint": "Try another word, or search in Arabic.",
+    "type": {
+      "page": "Page",
+      "campaign": "Campaign",
+      "news": "News",
+      "doctor": "Doctor",
+      "service": "Service",
+      "trial": "Clinical trial"
+    }
+  },
+  "credits": {
+    "title": "Photo credits",
+    "photos": "Photographs",
+    "type": "Typefaces and icons",
+    "logo": "The joint logo of King Hussein Cancer Foundation and King Hussein Cancer Center belongs to them and is used here only to show the brand on a demo."
   }
 }

@@ -5,12 +5,22 @@ import { i18n, setLocale, type Locale } from '@/i18n'
 export const router = createRouter({
   // Hash history: deep links never 404 on GitHub Pages.
   history: createWebHashHistory(),
-  scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
+  // filters rewrite the query in place: keep the reader where they are
+  scrollBehavior: (to, from, saved) => saved ?? (to.path === from.path ? false : { top: 0 }),
   routes: [
     { path: '/', redirect: '/ar' },
     { path: '/:locale(ar|en)', name: 'home', component: () => import('@/pages/HomePage.vue'), meta: { title: 'brand.khcf' } },
     { path: '/:locale(ar|en)/khcc', name: 'khcc-home', component: () => import('@/pages/KhccHomePage.vue'), meta: { title: 'brand.khcc' } },
-    { path: '/:locale(ar|en)/:rest(.*)*', name: 'soon', component: () => import('@/pages/ComingSoon.vue'), meta: { title: 'soon.title' } },
+    { path: '/:locale(ar|en)/c/:slug', name: 'campaign', component: () => import('@/pages/CampaignPage.vue') },
+    { path: '/:locale(ar|en)/news', name: 'news', component: () => import('@/pages/NewsPage.vue') },
+    { path: '/:locale(ar|en)/news/:id', name: 'news-item', component: () => import('@/pages/NewsArticle.vue') },
+    { path: '/:locale(ar|en)/khcc/doctors', name: 'doctors', component: () => import('@/pages/DoctorsPage.vue') },
+    { path: '/:locale(ar|en)/khcc/doctors/:id', name: 'doctor', component: () => import('@/pages/DoctorPage.vue') },
+    { path: '/:locale(ar|en)/khcc/trials', name: 'trials', component: () => import('@/pages/TrialsPage.vue') },
+    { path: '/:locale(ar|en)/search', name: 'search', component: () => import('@/pages/SearchPage.vue') },
+    { path: '/:locale(ar|en)/credits', name: 'credits', component: () => import('@/pages/CreditsPage.vue') },
+    // every CMS page of both doors; paths with no page yet show the "being built" plaque
+    { path: '/:locale(ar|en)/:rest(.*)*', name: 'page', component: () => import('@/pages/DocPage.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/ar' },
   ],
 })

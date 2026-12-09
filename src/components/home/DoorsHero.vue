@@ -9,6 +9,7 @@ import DoctorSearch from './DoctorSearch.vue'
 import StonePlate from '@/components/stone/StonePlate.vue'
 import PhotoBlock from '@/components/stone/PhotoBlock.vue'
 import CourseLine from '@/components/stone/CourseLine.vue'
+import CitySkyline from '@/components/stone/CitySkyline.vue'
 
 /**
  * The first viewport of both homes: one sky, one set of stone courses, two facades.
@@ -20,31 +21,11 @@ const { t, tx, isAr } = useLocalized()
 const { to } = useDoor()
 const arrow = () => (isAr.value ? ArrowLeft : ArrowRight)
 
-/* Amman's hills of cube houses, drawn once from a fixed seed: rooftops, water tanks and all. */
-function skyline() {
-  let seed = 1997
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
-  const shapes: string[] = []
-  let x = 0
-  while (x < 1600) {
-    const w = 22 + Math.round(rnd() * 34)
-    const hill = 30 + 26 * Math.sin(x / 260) + 14 * Math.sin(x / 97)
-    const h = Math.round(hill + rnd() * 30)
-    shapes.push(`M${x} 140V${140 - h}h${w}V140Z`)
-    if (rnd() > 0.55) shapes.push(`M${x + 5} ${140 - h}v-6h7v6Z`)
-    x += w + (rnd() > 0.7 ? 3 : 0)
-  }
-  return shapes.join('')
-}
-const city = skyline()
-
 </script>
 
 <template>
   <section class="sky on-sky" :class="`at-${current}`" aria-labelledby="door-title">
-    <svg class="city" viewBox="0 0 1600 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <path :d="city" />
-    </svg>
+    <CitySkyline />
 
     <div class="container-page hero">
       <!-- ── KHCF: the Foundation ─────────────────────────────────────────── -->
@@ -168,15 +149,6 @@ const city = skyline()
   overflow: hidden;
   padding-top: clamp(20px, 3.2vw, 36px);
   background: linear-gradient(180deg, var(--color-brand-700) 0%, var(--color-brand-600) 62%);
-}
-.city {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  width: 100%;
-  height: 120px;
-  fill: rgb(3 44 66 / 0.32);
-  pointer-events: none;
 }
 
 .hero {

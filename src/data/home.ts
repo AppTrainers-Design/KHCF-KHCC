@@ -1,4 +1,5 @@
 import type { L10n } from '@/composables/useLocalized'
+import { news as allNews } from './news'
 
 /**
  * Home-page content for both doors. Illustrative copy written for the demo; campaign periods,
@@ -215,29 +216,8 @@ export const newsPlaque: Plaque = {
   text: { ar: 'من الحملات والفعاليات وبرامج التوعية.', en: 'From campaigns, events and awareness programmes.' },
 }
 
-export const news: { id: string; date: string; title: L10n; kind: L10n; path: string }[] = [
-  {
-    id: 'volunteer-day',
-    date: '2026-12-05',
-    title: { ar: 'متطوعو المؤسسة يحتفون باليوم العالمي للتطوع', en: 'Foundation volunteers mark International Volunteer Day' },
-    kind: { ar: 'فعالية', en: 'Event' },
-    path: 'news/volunteer-day',
-  },
-  {
-    id: 'cci-faq',
-    date: '2026-11-24',
-    title: { ar: 'كيف يعمل تأمين CCI؟ أسئلة وأجوبة', en: 'How does CCI cover work? Questions and answers' },
-    kind: { ar: 'دليل', en: 'Guide' },
-    path: 'news/cci-faq',
-  },
-  {
-    id: 'pink-october',
-    date: '2026-10-31',
-    title: { ar: 'ختام حملة أكتوبر الوردي في المحافظات', en: 'Pink October closes across the governorates' },
-    kind: { ar: 'توعية', en: 'Awareness' },
-    path: 'news/pink-october',
-  },
-]
+/** The three latest items, as the home's news course shows them. */
+export const news = allNews.slice(0, 3)
 
 /* ── KHCC · khcc.jo ─────────────────────────────────────────────────────── */
 
