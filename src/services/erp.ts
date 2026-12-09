@@ -33,7 +33,7 @@ export interface Quote {
   validUntil: string
 }
 
-const seq = persisted('erp-seq', { receipt: 123, policy: 6120, gl: 118204 })
+const seq = persisted('erp-seq', { receipt: 123, policy: 6120, gl: 118204, reversal: 0 })
 const round3 = (n: number) => Math.round(n * 1000) / 1000
 const pad = (n: number, w: number) => String(n).padStart(w, '0')
 const ammanDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Amman', year: 'numeric', month: '2-digit', day: '2-digit' })
@@ -152,6 +152,14 @@ export const erp = {
       seq.value = { ...seq.value, receipt: seq.value.receipt + 1 }
       return { receiptNo: `RCPT-2026-${pad(seq.value.receipt, 6)}`, duplicate: false }
     }, { ...opts, idempotencyKey: `rcpt-${tx.ref}` })
+  },
+
+  reverseDonation(tx: Transaction, reason: string, opts?: CallOptions) {
+    return call('ERP', 'gl.reverse-donation', { ref: tx.ref, erpDoc: tx.erpDoc, reason }, () => {
+      refreshPersisted(seq)
+      seq.value = { ...seq.value, reversal: (seq.value.reversal ?? 0) + 1 }
+      return { reversalDoc: `RV-${pad(seq.value.reversal, 6)}` }
+    }, { ...opts, idempotencyKey: `reverse-${tx.ref}` })
   },
 
   activatePolicy(policyNo: string, txRef: string, opts?: CallOptions) {

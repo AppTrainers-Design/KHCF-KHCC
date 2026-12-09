@@ -7,7 +7,7 @@ import { makeRef } from '@/stores/refs'
 import { useTransactions, type PayMethod, type Transaction } from '@/stores/useTransactions'
 import { useAudit } from '@/stores/useAudit'
 import { currentPartner } from './referral'
-import { requireWorkspace } from './workspaceIdentity'
+import { requireAdmin, requireWorkspace } from './workspaceIdentity'
 
 /**
  * The transaction flows every channel shares: start a checkout, take the payment outcome, settle
@@ -102,17 +102,39 @@ export function useFlows() {
   })
 
   /** eFAWATEERCOM or CliQ: the bank's notification arrives, then the ERP settles. */
-  const bankConfirmed = (ref: string) => withCheckout(async () => {
+  async function settleBank(ref: string, reviewer?: string) {
     const tx = current(ref)
     if (tx.status === 'confirmed') return tx
     if (tx.status !== 'pending' || (tx.payMethod !== 'cliq' && tx.payMethod !== 'efawateercom')) {
       throw new ServiceError('PAYMENT_STATE', 'A pending bank payment is required.')
     }
     if (!tx.bankRef) {
-      const { bankRef } = await payments.bankNotice(tx, { correlationId: tx.correlationId, channel: tx.channel })
+      const { bankRef } = await payments.bankNotice(tx, { correlationId: tx.correlationId, channel: reviewer ? 'admin' : tx.channel })
       advance(ref, 'pending', { ar: 'وصل إشعار البنك', en: 'Bank notification received' }, tx.payMethod === 'cliq' ? 'CliQ' : 'eFAWATEERCOM', { bankRef })
     }
-    return settle(ref)
+    return settle(ref, reviewer)
+  }
+
+  const bankConfirmed = (ref: string) => withCheckout(() => settleBank(ref))
+  const reconcilePayment = (ref: string) => withCheckout(async () => {
+    const actor = requireAdmin('finance')
+    const tx = current(ref)
+    if (tx.status === 'confirmed') return tx
+    const bank = tx.payMethod === 'efawateercom' || tx.payMethod === 'cliq'
+    return bank ? settleBank(ref, actor.id) : settle(ref, actor.id)
+  })
+
+  const reverseDonation = (ref: string, reason: string) => withCheckout(async () => {
+    const actor = requireAdmin('finance')
+    const tx = current(ref)
+    if (tx.status === 'reversed') return tx
+    if (tx.type !== 'donation' || tx.status !== 'confirmed' || tx.payMethod === 'cash' || !tx.erpDoc || !reason.trim()) {
+      throw new ServiceError('PAYMENT_STATE', 'Choose a confirmed non-cash donation and enter a reason.')
+    }
+    const { reversalDoc } = await erp.reverseDonation(tx, reason.trim(), { channel: 'admin', correlationId: tx.correlationId })
+    const updated = advance(ref, 'reversed', { ar: `عكس ERP التبرع بالقيد ${reversalDoc}`, en: `ERP reversed the donation as ${reversalDoc}` }, actor.id, { reversalDoc })
+    record(actor.id, 'payment.reversed', ref, reason.trim())
+    return updated
   })
 
   const confirmAssisted = (ref: string, method: 'cash' | 'pos', terminalReference = '') => withCheckout(async () => {
@@ -144,7 +166,7 @@ export function useFlows() {
     record(actor.id, 'payment.link-sent', tx.ref, method)
   }
 
-  async function settle(ref: string) {
+  async function settle(ref: string, reviewer?: string) {
     let tx = current(ref)
     if (tx.status === 'confirmed') return tx
     if (tx.status !== 'pending' || !(tx.gatewayRef || tx.bankRef || tx.inPersonRef)) throw new ServiceError('PAYMENT_STATE', 'Payment confirmation is required before ERP posting.')
@@ -157,6 +179,7 @@ export function useFlows() {
     if (tx.type === 'cci-renew' && tx.policyNo) await erp.renewPolicy(tx.policyNo, ref, tx.amount, opts)
     const { receiptNo } = await erp.issueReceipt(tx, opts)
     tx = advance(ref, 'confirmed', { ar: `صدر الإيصال ${receiptNo}`, en: `Receipt ${receiptNo} issued` }, 'ERP', { receiptNo })
+    if (reviewer) record(reviewer, 'payment.reconciled', ref)
     const text = `KHCF: ${tx.amount.toFixed(3)} JOD received. Receipt ${receiptNo}. Ref ${ref}.`
     if (tx.payer.phone) await send('sms', tx.payer.phone, 'receipt', text, ref, opts)
     if (tx.payer.email) await send('email', tx.payer.email, 'receipt', text, ref, opts)
@@ -189,5 +212,5 @@ export function useFlows() {
     return advance(ref, 'confirmed', { ar: 'أُوقف التبرع الشهري', en: 'Monthly giving stopped' }, 'HyperPay', { recurringStoppedAt: stoppedAt })
   })
 
-  return { start, pay, gatewayResult, bankConfirmed, confirmAssisted, sendPaymentLink, retrySettlement, resendReceipt, stopRecurring }
+  return { start, pay, gatewayResult, bankConfirmed, reconcilePayment, reverseDonation, confirmAssisted, sendPaymentLink, retrySettlement, resendReceipt, stopRecurring }
 }

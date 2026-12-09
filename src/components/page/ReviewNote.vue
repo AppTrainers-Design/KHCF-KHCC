@@ -11,7 +11,7 @@ const { t, tx, date } = useLocalized()
     <dl>
       <div>
         <dt class="engraved">{{ t('page.reviewed') }}</dt>
-        <dd>{{ date(`${review.date}-15`, { month: 'long', year: 'numeric' }) }}</dd>
+        <dd>{{ date(review.date.length === 7 ? `${review.date}-15` : review.date, { month: 'long', year: 'numeric' }) }}</dd>
       </div>
       <div>
         <dt class="engraved">{{ t('page.owner') }}</dt>

@@ -43,6 +43,7 @@ export interface Transaction {
   status: TxStatus
   receiptNo?: string
   erpDoc?: string
+  reversalDoc?: string
   correlationId: string
   createdAt: string
   history: { at: string; status: TxStatus; note: string | L10n; by: string }[]

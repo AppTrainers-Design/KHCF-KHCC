@@ -1,12 +1,13 @@
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import { ArrowLeft, ArrowRight } from 'lucide-vue-next'
 import { useLocalized } from '@/composables/useLocalized'
 import { useDoor } from '@/composables/useDoor'
 import { useTitle } from '@/composables/useTitle'
-import { docs, type DocAction } from '@/data/docs'
+import type { DocAction } from '@/data/docs'
+import { publicDoc } from '@/data/publicContent'
 import { doctors } from '@/data/doctors'
 import PageHero from '@/components/page/PageHero.vue'
 import DocSections from '@/components/page/DocSections.vue'
@@ -29,12 +30,16 @@ const { t, tx, num, isAr } = useLocalized()
 const { to } = useDoor()
 
 const path = computed(() => route.path.replace(/^\/(ar|en)\/(?:app\/)?/, '').replace(/\/$/, ''))
-const page = computed(() => docs[path.value])
+const page = computed(() => publicDoc(path.value))
 const doc = computed(() => (page.value?.kind === 'doc' ? page.value : undefined))
 const index = computed(() => (page.value?.kind === 'index' ? page.value : undefined))
 const team = computed(() => (doc.value?.team ? doctors.filter((d) => d.specialty === doc.value!.team) : []))
 
 useTitle(() => (page.value ? tx(page.value.title) : t('soon.title')))
+watchEffect(() => {
+  const description = page.value?.lede
+  if (description) document.querySelector('meta[name="description"]')?.setAttribute('content', tx(description))
+})
 
 /** Index courses alternate wide and narrow blocks; a last block on its own takes the whole course. */
 function span(i: number, n: number) {

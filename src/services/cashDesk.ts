@@ -1,6 +1,6 @@
 import { call, ServiceError } from './api'
 import { withCheckout } from './flows'
-import { requireWorkspace } from './workspaceIdentity'
+import { requireAdmin, requireWorkspace } from './workspaceIdentity'
 import { makeRef } from '@/stores/refs'
 import { persisted, refreshPersisted } from '@/stores/persist'
 import { useTransactions } from '@/stores/useTransactions'
@@ -20,6 +20,7 @@ export interface CashSession {
     reference: string
     evidence: { name: string; image: string }
   }
+  reviewed?: { actor: string; at: string; note: string }
 }
 
 const sessions = persisted<CashSession[]>('cash-sessions', [])
@@ -71,5 +72,18 @@ export function useCashDesk() {
     }, { channel: 'agent', idempotencyKey: `cash-close-${id}` }))
   }
 
-  return { sessions, openFor, expected, open, close, refresh: () => refreshPersisted(sessions) }
+  function review(id: string, note: string) {
+    return withCheckout(() => call('CashDesk', 'session.review', { id, note: note.trim() }, () => {
+      const actor = requireAdmin('finance')
+      refreshPersisted(sessions)
+      const pending = sessions.value.find((entry) => entry.id === id)
+      if (!pending?.closing || pending.status !== 'review' || !note.trim()) throw new ServiceError('CASH_SESSION', 'Choose an exception and enter a review note.')
+      const reviewed = { actor: actor.id, at: new Date().toISOString(), note: note.trim() }
+      sessions.value = sessions.value.map((entry) => entry.id === id ? { ...entry, status: 'closed', reviewed } : entry)
+      record(actor.id, 'cash.exception-reviewed', id, reviewed.note)
+      return { id, status: 'closed' }
+    }, { channel: 'admin', idempotencyKey: `cash-review-${id}` }))
+  }
+
+  return { sessions, openFor, expected, open, close, review, refresh: () => refreshPersisted(sessions) }
 }

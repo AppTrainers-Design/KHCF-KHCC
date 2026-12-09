@@ -101,7 +101,7 @@ function expiry(value: string) {
         </div>
         <button type="button" class="btn btn-line" @click="leave">{{ l('سجّل الخروج', 'Sign out') }}</button>
       </div>
-      <slot :operator="actor.id" :key="actor.id" />
+      <slot :operator="actor.id" :actor="actor" :key="actor.id" />
     </template>
   </section>
 </template>

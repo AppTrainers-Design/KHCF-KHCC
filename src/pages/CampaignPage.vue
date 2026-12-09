@@ -7,6 +7,7 @@ import { useLocalized } from '@/composables/useLocalized'
 import { useDoor } from '@/composables/useDoor'
 import { useTitle } from '@/composables/useTitle'
 import { campaignBySlug } from '@/data/campaigns'
+import { useTransactions } from '@/stores/useTransactions'
 import PageHero from '@/components/page/PageHero.vue'
 import RelatedLinks from '@/components/page/RelatedLinks.vue'
 import StonePlate from '@/components/stone/StonePlate.vue'
@@ -21,11 +22,17 @@ import ComingSoon from './ComingSoon.vue'
 const route = useRoute()
 const { t, tx, num, locale, pct: percent } = useLocalized()
 const { to } = useDoor()
+const { transactions } = useTransactions()
 
-const c = computed(() => campaignBySlug(String(route.params.slug)))
+const c = computed(() => {
+  const campaign = campaignBySlug(String(route.params.slug))
+  if (!campaign) return
+  const gifts = transactions.value.filter((gift) => gift.campaign === campaign.slug && gift.status === 'confirmed' && !gift.correlationId.startsWith('corr-seed'))
+  return { ...campaign, raised: campaign.raised + gifts.reduce((sum, gift) => sum + gift.amount, 0), donors: campaign.donors + gifts.length }
+})
 useTitle(() => (c.value ? tx(c.value.title) : t('soon.title')))
 
-const share = computed(() => (c.value ? `khcf.jo/${locale.value}/c/${c.value.slug}` : ''))
+const share = computed(() => (c.value ? `${location.origin}${location.pathname}#/${locale.value}/c/${c.value.slug}` : ''))
 const qrValue = computed(() =>
   c.value ? `${location.origin}${location.pathname}#/${locale.value}/c/${c.value.slug}?src=qr` : '',
 )
@@ -35,7 +42,7 @@ const give = computed(() => ({ path: to('donate'), query: c.value ? { campaign: 
 const copied = ref(false)
 async function copy() {
   try {
-    await navigator.clipboard.writeText(`https://${share.value}`)
+    await navigator.clipboard.writeText(share.value)
     copied.value = true
     setTimeout(() => (copied.value = false), 2400)
   } catch {
@@ -73,14 +80,14 @@ async function copy() {
       <div class="courses">
         <article class="stone stone--pale story">
           <p v-for="(p, i) in c.story" :key="i" class="text-[16.5px] leading-8 text-ink-700">{{ tx(p) }}</p>
-          <h2 class="mt-8 text-[1.45rem] font-bold">{{ t('campaign.uses') }}</h2>
-          <ul class="uses">
+          <h2 v-if="c.uses.length" class="mt-8 text-[1.45rem] font-bold">{{ t('campaign.uses') }}</h2>
+          <ul v-if="c.uses.length" class="uses">
             <li v-for="(u, i) in c.uses" :key="i">
               <span class="amount font-display carved">{{ num(u.amount) }} <small>{{ t('donate.currency') }}</small></span>
               <span class="font-semibold">{{ tx(u.text) }}</span>
             </li>
           </ul>
-          <p class="mt-3 text-[13.5px] text-ink-700">{{ t('campaign.usesNote') }}</p>
+          <p v-if="c.uses.length" class="mt-3 text-[13.5px] text-ink-700">{{ t('campaign.usesNote') }}</p>
           <StonePlate :plate="c.plate" />
         </article>
 

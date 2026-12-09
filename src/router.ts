@@ -1,6 +1,8 @@
 import { nextTick } from 'vue'
 import { createRouter, createWebHashHistory, type RouteLocationNormalized } from 'vue-router'
 import { i18n, setLocale, type Locale } from '@/i18n'
+import { redirectTarget } from '@/services/platformOps'
+import { publicDoc } from '@/data/publicContent'
 
 export const router = createRouter({
   // Hash history: deep links never 404 on GitHub Pages.
@@ -31,6 +33,9 @@ export const router = createRouter({
     { path: '/:locale(ar|en)/agent', name: 'agent', component: () => import('@/pages/AgentPage.vue') },
     { path: '/:locale(ar|en)/partner', name: 'partner', component: () => import('@/pages/PartnerPage.vue') },
     { path: '/:locale(ar|en)/r/:token', name: 'referral', component: () => import('@/pages/ReferralPage.vue') },
+    { path: '/:locale(ar|en)/admin/:section?', name: 'admin', component: () => import('@/pages/AdminPage.vue') },
+    { path: '/:locale(ar|en)/guide', name: 'guide', component: () => import('@/pages/GuidePage.vue') },
+    { path: '/:locale(ar|en)/assistant', name: 'assistant', component: () => import('@/pages/AssistantPage.vue') },
     {
       path: '/:locale(ar|en)/app',
       component: () => import('@/components/layout/AppDemoLayout.vue'),
@@ -58,7 +63,13 @@ export const router = createRouter({
 })
 
 router.beforeEach((to) => {
-  setLocale(((to.params.locale as string) || 'ar') as Locale)
+  const locale = ((to.params.locale as string) || 'ar') as Locale
+  setLocale(locale)
+  if (to.name === 'page') {
+    const path = to.path.replace(/^\/(ar|en)\//, '').replace(/\/$/, '')
+    const target = redirectTarget(path)
+    if (target !== undefined) return { path: target ? `/${locale}/${target}` : `/${locale}`, query: to.query, hash: to.hash, replace: true }
+  }
 })
 
 /*
@@ -95,6 +106,11 @@ router.beforeResolve((to, from) => {
 router.afterEach((to) => {
   const t = i18n.global.t
   document.title = `${t(String(to.meta.title ?? 'brand.pair'))} · ${t('ribbon.label')}`
+  const locale = ((to.params.locale as string) || 'ar') as Locale
+  const path = to.path.replace(/^\/(ar|en)\/?/, '')
+  const page = to.name === 'page' ? publicDoc(path) : undefined
+  document.querySelector('meta[name="description"]')?.setAttribute('content',
+    page?.lede[locale] ?? (locale === 'ar' ? 'النموذج التجريبي الرقمي لمؤسسة ومركز الحسين للسرطان.' : 'The King Hussein Cancer Foundation and Center digital platform prototype.'))
   if (finishDoorSwitch) {
     const done = finishDoorSwitch
     finishDoorSwitch = null

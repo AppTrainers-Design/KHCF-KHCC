@@ -1,5 +1,6 @@
 import type { L10n } from '@/composables/useLocalized'
 import type { CourseBlock, Plate } from './home'
+import { publishedCampaigns } from '@/stores/usePublicationState'
 
 /**
  * Campaign pages as the campaign factory publishes them: one record per campaign, one page and
@@ -158,10 +159,11 @@ export const campaignList: Campaign[] = [
   },
 ]
 
-export const campaignBySlug = (slug: string) => campaignList.find((c) => c.slug === slug)
+export const liveCampaigns = () => [...campaignList, ...publishedCampaigns.value]
+export const campaignBySlug = (slug: string) => liveCampaigns().find((c) => c.slug === slug)
 
 /** The campaigns as blocks for the index course. */
-export const campaignBlocks: CourseBlock[] = campaignList.map((c) => ({
+export const campaignBlocks = (): CourseBlock[] => liveCampaigns().map((c) => ({
   id: c.slug,
   title: c.title,
   text: c.lede,

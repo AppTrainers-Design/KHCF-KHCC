@@ -28,4 +28,4 @@ The page shows the author and licence on each photograph, linked to its source.
 
 ## Drawn in code
 
-No other images are used. The stone grain is an SVG noise filter. The Amman skyline in the hero is an SVG drawn from a fixed seed. The footer's footing course and the sky are plain CSS.
+The stone grain is an SVG noise filter. The Amman skyline in the hero is an SVG drawn from a fixed seed. The footer's footing course and the sky are plain CSS. The browser generates campaign, referral, payment and verification QR codes with the `qrcode` package.

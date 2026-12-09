@@ -17,6 +17,15 @@ npm run typecheck
 npm run build      # static site in dist/
 ```
 
+## Local demo routes
+
+- `#/ar/guide` opens the walkthrough and evidence matrix. Change `ar` to `en` for English.
+- `#/ar/admin`, `#/ar/agent` and `#/ar/partner` open the workspaces. Pick a sample account and use
+  password `KHCF-demo` and code `246810`.
+- `#/ar/app` opens the mobile app preview. The sample account uses `0790000001` with code `246810`.
+- Open a payment link in a second tab on the same origin to test payment and workspace updates.
+  The guide can reset the demo state in that browser.
+
 ## How it is put together
 
 - **Vite + Vue 3** (`<script setup lang="ts">`), **vue-router** with hash history (deep links never

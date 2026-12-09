@@ -5,7 +5,7 @@ import { persisted, refreshPersisted } from '@/stores/persist'
  * these are server-side integrations; here each call is simulated, timed and written to an API log
  * the evaluator can open from the ribbon, with its correlation ID and idempotency key.
  */
-export type System = 'ERP' | 'HyperPay' | 'eFAWATEERCOM' | 'CliQ' | 'Notify' | 'Identity' | 'Referral' | 'CashDesk' | 'POS'
+export type System = 'ERP' | 'HyperPay' | 'eFAWATEERCOM' | 'CliQ' | 'Notify' | 'Identity' | 'Referral' | 'CashDesk' | 'POS' | 'CMS' | 'Platform' | 'Directory' | 'Handoff'
 export type Channel = 'web' | 'app' | 'agent' | 'partner' | 'admin'
 
 export interface ApiCall {

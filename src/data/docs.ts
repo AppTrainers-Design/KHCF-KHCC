@@ -280,7 +280,7 @@ export const docs: Record<string, PageDoc> = {
       ar: 'لكل حملة صفحتها ورابطها ورمز QR خاص بها، ويبقى تبرعك مرتبطاً بالحملة من أول نقرة حتى الإيصال الرسمي.',
       en: 'Each campaign has its own page, link and QR code, and your gift stays tied to it from the first tap to the official receipt.',
     },
-    blocks: campaignBlocks,
+    blocks: campaignBlocks(),
   },
 
   'get-involved': {
@@ -930,6 +930,8 @@ export const fixedTitles: Record<string, L10n> = {
   'cci/renew': { ar: 'جدّد اشتراك CCI', en: 'Renew CCI cover' },
   account: { ar: 'حسابي', en: 'My account' },
   track: { ar: 'تتبّع معاملة', en: 'Track a transaction' },
+  guide: { ar: 'دليل المقيّم', en: 'Evaluator guide' },
+  assistant: { ar: 'معاينة مساعد المنصة', en: 'Platform assistant preview' },
   news: { ar: 'الأخبار', en: 'News' },
   credits: { ar: 'مصادر الصور', en: 'Photo credits' },
   search: { ar: 'البحث', en: 'Search' },

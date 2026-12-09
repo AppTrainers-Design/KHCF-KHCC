@@ -4,6 +4,7 @@ import { campaignBySlug } from './campaigns'
 import { newsById } from './news'
 import { doctorById } from './doctors'
 import { HOME_PATH, type Door } from './site'
+import { publicDoc } from './publicContent'
 
 const HOME_TITLE: Record<Door, L10n> = {
   khcf: { ar: 'مؤسسة الحسين للسرطان', en: 'King Hussein Cancer Foundation' },
@@ -15,9 +16,9 @@ export function titleOf(path: string): L10n | undefined {
   const clean = path.split('?')[0]
   if (clean === HOME_PATH.khcf) return HOME_TITLE.khcf
   if (clean === HOME_PATH.khcc) return HOME_TITLE.khcc
-  const doc = docs[clean]
+  const doc = publicDoc(clean)
   if (doc) return doc.title
-  if (fixedTitles[clean]) return fixedTitles[clean]
+  if (Object.hasOwn(fixedTitles, clean)) return fixedTitles[clean]
   const [head, id] = [clean.slice(0, clean.lastIndexOf('/')), clean.slice(clean.lastIndexOf('/') + 1)]
   if (head === 'c') return campaignBySlug(id)?.title
   if (head === 'news') return newsById(id)?.title

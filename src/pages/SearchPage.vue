@@ -27,7 +27,7 @@ watch(q, (v) => router.replace({ query: v.trim() ? { q: v.trim() } : {} }))
 const results = computed(() => {
   const words = norm(q.value.trim()).split(/\s+/).filter((w) => w.length > 1)
   if (!words.length) return []
-  return searchIndex
+  return searchIndex()
     .map((e) => {
       const title = norm(`${e.title.ar} ${e.title.en}`)
       const rest = norm(`${e.text.ar} ${e.text.en} ${e.keys}`)

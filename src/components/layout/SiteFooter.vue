@@ -16,6 +16,7 @@ const platform = [
   { key: 'app', path: 'app' },
   { key: 'agent', path: 'agent' },
   { key: 'partner', path: 'partner' },
+  { key: 'admin', path: 'admin' },
 ]
 </script>
 

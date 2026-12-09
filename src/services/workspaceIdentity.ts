@@ -3,23 +3,29 @@ import { DEMO_OTP } from './identity'
 import { persisted, refreshPersisted } from '@/stores/persist'
 import { useAudit } from '@/stores/useAudit'
 import { partners } from './referral'
+import { adminRoles, type AdminCapability, type AdminRole } from '@/data/adminAccess'
 
-export type Workspace = 'agent' | 'partner'
-type WorkspaceAccount = { id: string; ar: string; en: string; role: Workspace; expires?: string }
+export type Workspace = 'agent' | 'partner' | 'admin'
+type WorkspaceAccount = { id: string; ar: string; en: string; role: Workspace; expires?: string; adminRole?: AdminRole }
 
 const accounts: WorkspaceAccount[] = [
   { id: 'field-amman', ar: 'موظف عمّان', en: 'Amman field employee', role: 'agent' },
   { id: 'volunteer-amman', ar: 'متطوّع الفعالية', en: 'Event volunteer', role: 'agent', expires: '2026-12-12T18:00:00+03:00' },
   { id: 'expired-volunteer', ar: 'متطوّع منتهي الصلاحية', en: 'Expired volunteer', role: 'agent', expires: '2026-12-08T18:00:00+03:00' },
   ...Object.entries(partners).map(([id, { ar, en }]): WorkspaceAccount => ({ id, ar, en, role: 'partner' })),
+  ...Object.entries(adminRoles).map(([adminRole, { ar, en }]): WorkspaceAccount => ({ id: `admin-${adminRole}`, ar, en, role: 'admin', adminRole: adminRole as AdminRole })),
 ]
 export const WORKSPACE_PASSWORD = 'KHCF-demo'
 
 const sessions = persisted<Partial<Record<Workspace, { id: string; expires: number }>>>('workspace-sessions', {})
+const overrides = persisted<Partial<Record<string, { disabled?: boolean; adminRole?: AdminRole }>>>('workspace-access', {})
 const challenges: Partial<Record<Workspace, { id: string; expires: number }>> = {}
 
 function activeAccount(role: Workspace, id: string, time: number) {
-  return accounts.find((account) => account.role === role && account.id === id && (!account.expires || Date.parse(account.expires) > time))
+  const account = accounts.find((item) => item.role === role && item.id === id)
+  const settings = overrides.value[id]
+  if (!account || settings?.disabled || (account.expires && Date.parse(account.expires) <= time)) return
+  return { ...account, adminRole: settings?.adminRole ?? account.adminRole }
 }
 
 export function workspaceAccount(role: Workspace, time = Date.now()) {
@@ -28,10 +34,50 @@ export function workspaceAccount(role: Workspace, time = Date.now()) {
 }
 
 export function requireWorkspace(role: Workspace) {
-  refreshPersisted(sessions)
+  refreshPersisted(sessions, overrides)
   const account = workspaceAccount(role)
   if (!account) throw new ServiceError('WORKSPACE_AUTH', 'Sign in to the workspace again.')
   return account
+}
+
+export function hasPermission(account: Pick<WorkspaceAccount, 'adminRole'> | undefined, permission: AdminCapability) {
+  if (!account?.adminRole) return false
+  const permissions: AdminCapability[] = adminRoles[account.adminRole].permissions
+  return permissions.includes(permission)
+}
+
+export function requireAdmin(permission: AdminCapability) {
+  const actor = requireWorkspace('admin')
+  if (!hasPermission(actor, permission)) throw new ServiceError('ADMIN_FORBIDDEN', 'This role does not have permission.')
+  return actor
+}
+
+export function useUserDirectory() {
+  const { record } = useAudit()
+  const entries = () => accounts.map((account) => ({
+    ...account,
+    ...overrides.value[account.id],
+    signedIn: sessions.value[account.role]?.id === account.id && !!workspaceAccount(account.role),
+  }))
+  function update(id: string, action: { disabled?: boolean; adminRole?: AdminRole; revoke?: true }) {
+    return call('Identity', 'workspace.access-update', { id, ...action }, () => {
+      const actor = requireAdmin('users')
+      const entry = accounts.find((account) => account.id === id)
+      if (!entry || actor.id === id || (action.adminRole && entry.role !== 'admin')) throw new ServiceError('ADMIN_FORBIDDEN', 'This account cannot be modified by this operation.')
+      if (action.disabled !== undefined || action.adminRole) {
+        const { disabled, adminRole } = overrides.value[id] ?? {}
+        overrides.value = { ...overrides.value, [id]: { disabled: action.disabled ?? disabled, adminRole: action.adminRole ?? adminRole } }
+      }
+      if (sessions.value[entry.role]?.id === id) {
+        const next = { ...sessions.value }
+        delete next[entry.role]
+        sessions.value = next
+      }
+      record(actor.id, action.revoke ? 'workspace.revoke' : 'workspace.access-update', id)
+      return { id, updated: true }
+    }, { channel: 'admin' })
+  }
+  return { entries, update }
 }
 
 export function useWorkspaceIdentity(role: Workspace) {
@@ -42,8 +88,10 @@ export function useWorkspaceIdentity(role: Workspace) {
     const username = id.trim().toLowerCase()
     delete challenges[role]
     return call('Identity', 'workspace.password', { role, username }, () => {
+      refreshPersisted(overrides)
       const account = accounts.find((item) => item.role === role && item.id === username)
       if (!account || password !== WORKSPACE_PASSWORD) throw new ServiceError('WORKSPACE_CREDENTIALS', 'Check the username and password.')
+      if (overrides.value[username]?.disabled) throw new ServiceError('WORKSPACE_DISABLED', 'This demo account is disabled.')
       if (account.expires && Date.parse(account.expires) <= Date.now()) throw new ServiceError('WORKSPACE_EXPIRED', 'The temporary account has expired.')
       challenges[role] = { id: account.id, expires: Date.now() + 300_000 }
       return { next: 'otp', ttlSeconds: 300 }
@@ -53,6 +101,7 @@ export function useWorkspaceIdentity(role: Workspace) {
   function verify(id: string, otp: string) {
     return call('Identity', 'workspace.otp', { role, username: id }, () => {
       const now = Date.now()
+      refreshPersisted(overrides)
       const challenge = challenges[role]
       const account = activeAccount(role, id.trim().toLowerCase(), now)
       if (!challenge || challenge.id !== account?.id || now >= challenge.expires) throw new ServiceError('OTP_EXPIRED', 'Start sign-in again.')
