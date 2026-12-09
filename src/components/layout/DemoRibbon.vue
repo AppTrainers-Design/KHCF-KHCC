@@ -1,15 +1,26 @@
 <script setup lang="ts">
 import { useLocalized } from '@/composables/useLocalized'
+import { useDoor } from '@/composables/useDoor'
 
+/** Fixed honesty strip: this is a demo, and which of the two entry domains the visitor came in on. */
 const { t } = useLocalized()
+const { domain, to } = useDoor()
 </script>
 
 <template>
   <div class="ribbon">
-    <p class="container-page py-1.5 text-center text-[12.5px] leading-snug">
-      <strong class="font-semibold text-white">{{ t('ribbon.label') }}</strong>
-      <span class="long"><span aria-hidden="true"> · </span>{{ t('ribbon.text') }}</span>
-    </p>
+    <div class="container-page row">
+      <p class="msg">
+        <strong class="font-semibold text-white">{{ t('ribbon.label') }}</strong>
+        <span class="long"><span aria-hidden="true"> · </span>{{ t('ribbon.text') }}</span>
+        <span class="short"><span aria-hidden="true"> · </span>{{ t('ribbon.short') }}</span>
+      </p>
+      <p class="chip">
+        <span class="visually-hidden">{{ t('ribbon.domain') }}: </span>
+        <span dir="ltr">{{ domain }}</span>
+      </p>
+      <RouterLink :to="to('guide')" class="guide">{{ t('ribbon.guide') }}</RouterLink>
+    </div>
   </div>
 </template>
 
@@ -17,10 +28,50 @@ const { t } = useLocalized()
 .ribbon {
   background: var(--color-brand-950);
   color: var(--color-brand-100);
+  font-size: 12.5px;
+  line-height: 1.45;
 }
-@media (width < 40rem) {
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+  padding-block: 4px;
+}
+.msg {
+  flex: 1;
+  min-width: 0;
+}
+.chip {
+  padding: 1px 8px;
+  border-radius: 2px;
+  background: rgb(210 234 244 / 0.14);
+  color: #fff;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.guide {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.45);
+}
+.ribbon :focus-visible {
+  outline-color: var(--color-sun-400);
+}
+.short {
+  display: none;
+}
+/* Narrow screens keep the honest statement, in its short form. */
+@media (width < 52rem) {
   .long {
     display: none;
+  }
+  .short {
+    display: inline;
   }
 }
 </style>

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import DemoRibbon from '@/components/layout/DemoRibbon.vue'
+import SiteHeader from '@/components/layout/SiteHeader.vue'
+import SiteFooter from '@/components/layout/SiteFooter.vue'
 
 // Hash routing owns the URL fragment, so the skip link moves focus itself.
 function skipToContent() {
@@ -10,9 +12,11 @@ function skipToContent() {
 <template>
   <button type="button" class="skip-link" @click="skipToContent">{{ $t('a11y.skip') }}</button>
   <DemoRibbon />
+  <SiteHeader />
   <main id="main" tabindex="-1" class="outline-none">
     <RouterView />
   </main>
+  <SiteFooter />
 </template>
 
 <style scoped>
@@ -22,10 +26,10 @@ function skipToContent() {
   top: -60px;
   z-index: 60;
   padding: 10px 16px;
-  border-radius: 6px;
-  background: var(--color-brand-900);
-  color: #fff;
-  font-weight: 600;
+  border-radius: 2px;
+  background: var(--color-sun-400);
+  color: var(--color-ink-900);
+  font-weight: 700;
   transition: top 0.2s var(--ease-out);
 }
 .skip-link:focus-visible {

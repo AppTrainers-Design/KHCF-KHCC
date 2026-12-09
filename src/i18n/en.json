@@ -3,19 +3,111 @@
     "khcf": "King Hussein Cancer Foundation",
     "khcc": "King Hussein Cancer Center",
     "pair": "KHCF · KHCC",
-    "platform": "Common digital platform"
+    "platform": "Common digital platform",
+    "home": "Home"
   },
   "ribbon": {
     "label": "Demo prototype",
     "text": "Prepared for evaluation; not the official website. All names, figures and transactions are illustrative, and no payment details are collected.",
-    "domain": "Entry domain"
+    "domain": "Entry domain",
+    "guide": "Evaluator guide",
+    "short": "Not the official website; all data is illustrative."
   },
   "a11y": {
     "skip": "Skip to content"
+  },
+  "nav": {
+    "primary": "Main navigation",
+    "menu": "Menu",
+    "close": "Close menu",
+    "search": "Search the site",
+    "account": "My account",
+    "khcf": {
+      "donate": "Donate",
+      "cci": "CCI cover",
+      "campaigns": "Campaigns",
+      "involved": "Get involved",
+      "jbcp": "JBCP",
+      "about": "About us",
+      "news": "News"
+    },
+    "khcc": {
+      "doctors": "Doctors",
+      "services": "Services",
+      "patients": "Patients & visitors",
+      "international": "International patients",
+      "research": "Research",
+      "academy": "Academy"
+    }
+  },
+  "door": {
+    "label": "Foundation and Center",
+    "here": "You are here",
+    "enter": {
+      "khcf": "Enter the Foundation",
+      "khcc": "Enter the Center"
+    },
+    "short": {
+      "khcf": "Foundation",
+      "khcc": "Center"
+    }
+  },
+  "lang": {
+    "short": "ع",
+    "label": "العربية"
+  },
+  "donate": {
+    "title": "Donate now",
+    "once": "One-time",
+    "monthly": "Monthly",
+    "frequency": "How often",
+    "amount": "Amount",
+    "other": "Other",
+    "otherLabel": "Enter an amount in JOD",
+    "purpose": "Where it goes",
+    "cta": "Give {currency} {amount}",
+    "ctaMonthly": "Give {currency} {amount} monthly",
+    "ctaEmpty": "Choose an amount",
+    "currency": "JOD",
+    "note": "Secure payment through the payment gateway. An official receipt follows once payment is confirmed.",
+    "purposes": {
+      "general": "Most needed",
+      "zakat": "Zakat",
+      "sadaqa": "Sadaqa",
+      "patients": "Patient support",
+      "children": "Children's treatment",
+      "research": "Research",
+      "tribute": "In honour or memory"
+    }
+  },
+  "doctor": {
+    "title": "Find a doctor",
+    "query": "Doctor's name or specialty",
+    "specialty": "Specialty",
+    "any": "All specialties",
+    "cta": "Search"
+  },
+  "home": {
+    "photo": "Photo",
+    "more": "More"
+  },
+  "footer": {
+    "platform": "Platform",
+    "guide": "Evaluator guide",
+    "track": "Track a transaction",
+    "privacy": "Privacy",
+    "credits": "Photo credits",
+    "note": "A demo of a common digital platform, prepared for evaluation. Not the official website of King Hussein Cancer Foundation or King Hussein Cancer Center.",
+    "photos": "Building and city photographs are from Wikimedia Commons under open licences; sources are listed under Photo credits."
   },
   "soon": {
     "title": "Under construction",
     "text": "This section is being built as part of the demo steps and appears here as soon as it is ready.",
     "back": "Back to home"
+  },
+  "plate": {
+    "institution": "Institution",
+    "kind": "Kind",
+    "status": "Status"
   }
 }

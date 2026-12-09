@@ -8,13 +8,20 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    scrollbar-color: var(--color-mist-200) var(--color-mist-50);
+    scrollbar-color: var(--color-stone-400) var(--color-stone-50);
     scrollbar-width: thin;
   }
 
   body {
     min-height: 100vh;
-    background: var(--color-paper);
+    background: var(--color-stone-50);
+    caret-color: var(--color-brand-700);
+  }
+
+  input,
+  select,
+  textarea {
+    accent-color: var(--color-brand-700);
   }
 
   ::selection {
@@ -81,6 +88,133 @@
     }
   }
 
+  /* ── Amman stone: the material every block is cut from ─────────────────── */
+  .stone {
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .29 0 0 0 0 .16 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .02' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .43 0 0 0 0 .24 0 0 0 .15 -.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+    position: relative;
+    background-color: var(--color-stone-100);
+    background-image: var(--grain);
+    border-radius: 2px;
+    box-shadow: var(--shadow-block);
+    color: var(--color-ink-900);
+  }
+  .stone--alt {
+    background-color: var(--color-stone-200);
+  }
+  .stone--pale {
+    background-color: var(--color-stone-50);
+  }
+  .on-sky .stone {
+    box-shadow: var(--shadow-block-sky);
+  }
+  /* The sunlit face: light falls on the top of the blocks where giving or care is acted on,
+     and only there. */
+  .stone--sun {
+    background-image:
+      linear-gradient(180deg, var(--color-sun-400) 0 3px, rgb(249 226 126 / 0.75) 5px, rgb(249 226 126 / 0.3) 12px, rgb(253 245 211 / 0) 40px),
+      var(--grain);
+  }
+
+  /* Lettering cut into the stone: a dark upper wall and a lit lower lip. */
+  .carved {
+    color: var(--color-stone-700);
+    text-shadow: 0 1.5px 0 rgb(255 252 244 / 0.95), 0 -1px 0 rgb(70 48 18 / 0.45);
+  }
+  .engraved {
+    color: var(--color-stone-800);
+    text-shadow: 0 1px 0 rgb(255 252 244 / 0.9);
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+  }
+  /* Reem Kufi's Latin word space is narrow; open it up so English headings read as words. */
+  .font-display:dir(ltr) {
+    word-spacing: 0.16em;
+  }
+
+  /* ── Actions ─────────────────────────────────────────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 46px;
+    padding: 0.55rem 1.15rem;
+    border-radius: 2px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      background-color 0.18s var(--ease-out),
+      box-shadow 0.18s var(--ease-out),
+      transform 0.18s var(--ease-out);
+  }
+  .btn:active {
+    transform: translateY(1px);
+    filter: brightness(0.94);
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    transform: none;
+  }
+  /* Giving and care: the only yellow fills on the platform. */
+  .btn-sun {
+    background: var(--color-sun-400);
+    color: var(--color-ink-900);
+  }
+  .btn-sun:hover {
+    background: var(--color-sun-300);
+  }
+  .btn-ink {
+    background: var(--color-brand-700);
+    color: #fff;
+  }
+  .btn-ink:hover {
+    background: var(--color-brand-800);
+  }
+  .btn-line {
+    background: transparent;
+    color: var(--color-ink-900);
+    box-shadow: inset 0 0 0 1.5px var(--color-stone-700);
+  }
+  .btn-line:hover {
+    background: var(--color-ink-900);
+    color: #fff;
+  }
+
+  .link {
+    color: var(--color-brand-700);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgb(4 95 135 / 0.35);
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* A channel cut into the stone. */
+  .field {
+    width: 100%;
+    min-height: 46px;
+    padding: 0.55rem 0.85rem;
+    border-radius: 2px;
+    background: var(--color-stone-50);
+    color: var(--color-ink-900);
+    border: 1px solid var(--color-stone-400);
+    box-shadow: inset 0 2px 3px rgb(90 66 30 / 0.16);
+  }
+  .field::placeholder {
+    color: var(--color-ink-700);
+    opacity: 0.85;
+  }
+  .field:focus-visible {
+    outline: 2.5px solid var(--color-brand-600);
+    outline-offset: 1px;
+  }
+
   .visually-hidden {
     position: absolute;
     width: 1px;
@@ -89,5 +223,59 @@
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+  }
+}
+
+/* ── Door switch: the shared courses stay still while the facade re-lays itself ── */
+@layer components {
+  .vt-door-khcf {
+    view-transition-name: door-khcf;
+  }
+  .vt-door-khcc {
+    view-transition-name: door-khcc;
+  }
+  .vt-course {
+    view-transition-name: course-line;
+  }
+  .vt-now {
+    view-transition-name: course-now;
+  }
+  .vt-header {
+    view-transition-name: site-header;
+  }
+}
+
+::view-transition-group(door-khcf),
+::view-transition-group(door-khcc),
+::view-transition-group(course-now) {
+  animation-duration: 620ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+::view-transition-image-pair(door-khcf),
+::view-transition-image-pair(door-khcc) {
+  overflow: clip;
+}
+::view-transition-old(door-khcf),
+::view-transition-old(door-khcc) {
+  animation: 240ms cubic-bezier(0.4, 0, 1, 1) both vt-fade-out;
+}
+::view-transition-new(door-khcf),
+::view-transition-new(door-khcc) {
+  animation: 420ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both vt-fade-in;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
   }
 }

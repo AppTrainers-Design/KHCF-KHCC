@@ -1,6 +1,6 @@
 /*
  * KHCF · KHCC demo — design tokens (provisional identity).
- * Hues sampled from the KHCF/KHCC logo in the RFP (blue #0475A6, yellow #F6D02E).
+ * Hues sampled from the KHCF/KHCC logo (blue #0475A6, yellow #F6D02E).
  * This file is the single swap point: when an approved identity is supplied, replace the values
  * below and the whole platform follows. `static` emits every variable, including those used only
  * from inline styles.
@@ -36,11 +36,23 @@
   --color-sun-600: #d9ab00;
   --color-sun-800: #7a5c00; /* yellow-family text on paper, 6.3:1 */
 
+  /* Amman limestone: honey-white blocks laid in courses (the layout's material) */
+  --color-stone-50: #fbf8f1; /* ground between courses, and pale plaques; ink-900 15.3:1 */
+  --color-stone-100: #f4ecdc; /* block face */
+  --color-stone-200: #ebdfc8; /* alternate face, for staggered courses */
+  --color-stone-300: #dccba7; /* joints and bevels */
+  --color-stone-400: #c9b48c; /* engraved hairlines (decorative, never text) */
+  --color-stone-600: #8c7550;
+  --color-stone-700: #6e5838; /* carved display lettering, 5.7:1 on stone-100 */
+  --color-stone-800: #5c4a2e; /* engraved labels, 7.2:1 on stone-100, 6.4:1 on stone-200 */
+
   /* Campaign accents, chosen per campaign in the Campaign Factory */
   --color-pink-600: #c2185b; /* JBCP / Think Pink, 5.9:1 */
   --color-pink-100: #fde7ef;
+  --color-pink-700: #9c1249; /* JBCP text on limestone, 6.1:1 */
   --color-gold-700: #876000; /* childhood cancer (gold ribbon), 5.6:1 */
   --color-gold-100: #fbf0d4;
+  --color-gold-800: #6a4b00; /* gold-ribbon text on limestone, 6.0:1 */
 
   /* Status */
   --color-ok-700: #1d6b3c;
@@ -50,12 +62,18 @@
   --color-err-700: #b3261e;
   --color-err-100: #fde8e6;
 
-  --font-display: "Readex Pro Variable", system-ui, sans-serif;
+  --font-display: "Reem Kufi Variable", "Readex Pro Variable", system-ui, sans-serif; /* carved Kufic lettering only: plaque words, section plaques, numerals */
   --font-sans: "Readex Pro Variable", system-ui, sans-serif;
 
   --shadow-depth-1: 0 1px 2px rgb(11 34 51 / 0.06), 0 2px 6px -2px rgb(11 34 51 / 0.08);
   --shadow-depth-2: 0 8px 20px -10px rgb(11 34 51 / 0.25);
   --shadow-depth-3: 0 16px 36px -16px rgb(11 34 51 / 0.32);
+
+
+  --shadow-block: inset 0 1px 0 rgb(255 252 244 / 0.9), inset 0 -2px 0 rgb(140 110 60 / 0.16),
+    0 1px 0 rgb(5 31 47 / 0.08), 0 14px 26px -18px rgb(5 31 47 / 0.45);
+  --shadow-block-sky: inset 0 1px 0 rgb(255 252 244 / 0.9), inset 0 -2px 0 rgb(140 110 60 / 0.18),
+    0 2px 0 rgb(3 40 60 / 0.25), 0 24px 40px -22px rgb(2 22 34 / 0.75);
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
