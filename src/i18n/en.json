@@ -1,0 +1,21 @@
+{
+  "brand": {
+    "khcf": "King Hussein Cancer Foundation",
+    "khcc": "King Hussein Cancer Center",
+    "pair": "KHCF · KHCC",
+    "platform": "Common digital platform"
+  },
+  "ribbon": {
+    "label": "Demo prototype",
+    "text": "Prepared for evaluation; not the official website. All names, figures and transactions are illustrative, and no payment details are collected.",
+    "domain": "Entry domain"
+  },
+  "a11y": {
+    "skip": "Skip to content"
+  },
+  "soon": {
+    "title": "Under construction",
+    "text": "This section is being built as part of the demo steps and appears here as soon as it is ready.",
+    "back": "Back to home"
+  }
+}

@@ -1,0 +1,17 @@
+node_modules
+dist
+.DS_Store
+*.log
+# RFP annexes and anything confidential stay out of git
+*.xlsx
+*.xls
+*.pdf
+private/
+.impeccable/review/
+.impeccable/config.local.json
+.impeccable/questions/
+!public/docs/*.pdf
+# design records that describe the evaluation context stay local
+PRODUCT.md
+DESIGN.md
+.impeccable/

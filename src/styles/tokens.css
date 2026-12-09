@@ -1,0 +1,61 @@
+/*
+ * KHCF · KHCC demo — design tokens (provisional identity).
+ * Hues sampled from the KHCF/KHCC logo in the RFP (blue #0475A6, yellow #F6D02E).
+ * This file is the single swap point: when an approved identity is supplied, replace the values
+ * below and the whole platform follows. `static` emits every variable, including those used only
+ * from inline styles.
+ */
+@theme static {
+  /* Ground */
+  --color-paper: #ffffff;
+  --color-mist-50: #f5f8fa; /* quiet section ground */
+  --color-mist-100: #eaf1f5;
+  --color-mist-200: #d6e3ea;
+  --color-line: #d9e2e8;
+
+  /* Ink: a deep blue-black drawn from the brand blue */
+  --color-ink-900: #0b2233; /* body text, 16.3:1 on paper */
+  --color-ink-700: #33495a; /* secondary text, 9.4:1 */
+  --color-ink-500: #5b6e7c; /* captions, 5.3:1 (5.0:1 on mist) */
+
+  /* KHCF / KHCC blue (pinned from the logo) */
+  --color-brand-50: #eaf5fa;
+  --color-brand-100: #d2eaf4;
+  --color-brand-200: #a6d3e8;
+  --color-brand-400: #3a9cc9;
+  --color-brand-600: #0475a6; /* pinned: links, fills with white text (5.1:1; 4.8:1 on mist) */
+  --color-brand-700: #045f87; /* hover / pressed, 7.0:1 */
+  --color-brand-800: #06496a;
+  --color-brand-900: #07344d;
+  --color-brand-950: #051f2f;
+
+  /* Hope yellow (pinned from the logo): accents and fills only, never text on paper */
+  --color-sun-100: #fdf5d3;
+  --color-sun-300: #f9e27e;
+  --color-sun-400: #f6d02e; /* pinned */
+  --color-sun-600: #d9ab00;
+  --color-sun-800: #7a5c00; /* yellow-family text on paper, 6.3:1 */
+
+  /* Campaign accents, chosen per campaign in the Campaign Factory */
+  --color-pink-600: #c2185b; /* JBCP / Think Pink, 5.9:1 */
+  --color-pink-100: #fde7ef;
+  --color-gold-700: #876000; /* childhood cancer (gold ribbon), 5.6:1 */
+  --color-gold-100: #fbf0d4;
+
+  /* Status */
+  --color-ok-700: #1d6b3c;
+  --color-ok-100: #e3f3e8;
+  --color-warn-800: #7a4b00;
+  --color-warn-100: #fff1d6;
+  --color-err-700: #b3261e;
+  --color-err-100: #fde8e6;
+
+  --font-display: "Readex Pro Variable", system-ui, sans-serif;
+  --font-sans: "Readex Pro Variable", system-ui, sans-serif;
+
+  --shadow-depth-1: 0 1px 2px rgb(11 34 51 / 0.06), 0 2px 6px -2px rgb(11 34 51 / 0.08);
+  --shadow-depth-2: 0 8px 20px -10px rgb(11 34 51 / 0.25);
+  --shadow-depth-3: 0 16px 36px -16px rgb(11 34 51 / 0.32);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
