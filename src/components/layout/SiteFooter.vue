@@ -1,54 +1,77 @@
 <script setup lang="ts">
 import { useLocalized } from '@/composables/useLocalized'
 import { useDoor } from '@/composables/useDoor'
-import { HOME_PATH, NAV, NAV_KHCF_EXTRA, DOMAINS, type Door } from '@/data/site'
+import { KH_FOOTER } from '@/data/site'
+import logo from '@/assets/brand/khcf-khcc-logo.png'
+import facebook from '@/assets/home/icons/facebook.svg'
+import xSocial from '@/assets/home/icons/x-social.svg'
+import instagram from '@/assets/home/icons/instagram.svg'
+import youtube from '@/assets/home/icons/youtube.svg'
 
-/** The foundation course: both institutions' maps side by side, under one platform. */
-const { t } = useLocalized()
+/**
+ * Figma 18 · Footer, then the demo's own strip: the evaluator's ways in (guide, workspaces,
+ * administration), the "not the official website" note and the photo credits.
+ * `flush` drops the top margin where the page above ends on the footer's colour (the home page).
+ */
+defineProps<{ flush?: boolean }>()
+
+const { t, l, tx } = useLocalized()
 const { to } = useDoor()
-const doors: Door[] = ['khcf', 'khcc']
-const items = (d: Door) => (d === 'khcf' ? [...NAV.khcf, ...NAV_KHCF_EXTRA] : NAV.khcc)
-const platform = [
-  { key: 'guide', path: 'guide' },
-  { key: 'track', path: 'track' },
-  { key: 'privacy', path: 'privacy' },
-  { key: 'credits', path: 'credits' },
-  { key: 'app', path: 'app' },
-  { key: 'agent', path: 'agent' },
-  { key: 'partner', path: 'partner' },
-  { key: 'admin', path: 'admin' },
-]
+// The design file has no account addresses yet, so the marks are shown without links.
+const social = [facebook, xSocial, instagram, youtube]
+const platform = ['guide', 'track', 'privacy', 'credits', 'app', 'agent', 'partner', 'admin']
 </script>
 
 <template>
-  <footer class="site-footer">
-    <div class="foundation" aria-hidden="true" />
-    <div class="container-page cols">
-      <section v-for="d in doors" :key="d" :aria-labelledby="`foot-${d}`">
-        <h2 :id="`foot-${d}`" class="text-[1.15rem] font-bold text-white">
-          <RouterLink :to="to(HOME_PATH[d])">{{ t(`brand.${d}`) }}</RouterLink>
-        </h2>
-        <p class="domain" dir="ltr">{{ DOMAINS[d] }}</p>
-        <ul class="links">
-          <li v-for="item in items(d)" :key="item.key">
-            <RouterLink :to="to(item.path)">{{ t(`nav.${d}.${item.key}`) }}</RouterLink>
-          </li>
-        </ul>
-      </section>
-      <section aria-labelledby="foot-platform">
-        <h2 id="foot-platform" class="text-[1.15rem] font-bold text-white">{{ t('footer.platform') }}</h2>
-        <p class="domain">{{ t('brand.platform') }}</p>
-        <ul class="links">
-          <li v-for="item in platform" :key="item.key">
-            <RouterLink :to="to(item.path)">{{ t(`footer.${item.key}`) }}</RouterLink>
-          </li>
-        </ul>
-      </section>
+  <footer class="kh site-footer" :class="{ flush }">
+    <div class="kh-container main">
+      <p class="wordmark">
+        <span class="mark"><img :src="logo" alt="" width="376" height="72" /></span>
+        <span class="names">
+          <span>{{ t('brand.khcf') }}</span>
+          <span>{{ t('brand.khcc') }}</span>
+        </span>
+      </p>
+
+      <nav class="cols" :aria-label="l('روابط الموقع', 'Site links')">
+        <section v-for="col in KH_FOOTER" :key="col.title.en" class="col">
+          <h2 class="col-title">
+            <RouterLink v-if="col.path" :to="to(col.path)">{{ tx(col.title) }}</RouterLink>
+            <template v-else>{{ tx(col.title) }}</template>
+          </h2>
+          <ul class="links">
+            <li v-for="link in col.links" :key="link.label.en">
+              <RouterLink v-if="link.path" :to="to(link.path)">{{ tx(link.label) }}</RouterLink>
+              <span v-else>{{ tx(link.label) }}</span>
+            </li>
+          </ul>
+        </section>
+      </nav>
+
+      <hr class="rule" />
+
+      <div class="legal">
+        <p class="social" aria-hidden="true">
+          <img v-for="icon in social" :key="icon" :src="icon" alt="" width="32" height="32" />
+        </p>
+        <p class="copyright">
+          {{ l('© جميع الحقوق محفوظة لمؤسسة الحسين للسرطان ومركز الحسين للسرطان', '© All rights reserved, King Hussein Cancer Foundation and King Hussein Cancer Center') }}
+        </p>
+      </div>
     </div>
-    <div class="container-page fine">
-      <p>{{ t('footer.note') }}</p>
-      <p>{{ t('footer.photos') }}</p>
-      <p dir="ltr" class="pair">© 2026 · {{ t('brand.pair') }}</p>
+
+    <div class="demo">
+      <div class="kh-container demo-inner">
+        <nav :aria-label="t('footer.platform')">
+          <ul class="platform">
+            <li v-for="key in platform" :key="key">
+              <RouterLink :to="to(key)">{{ t(`footer.${key}`) }}</RouterLink>
+            </li>
+          </ul>
+        </nav>
+        <p>{{ t('footer.note') }}</p>
+        <p>{{ t('footer.photos') }}</p>
+      </div>
     </div>
   </footer>
 </template>
@@ -56,63 +79,202 @@ const platform = [
 <style scoped>
 .site-footer {
   margin-top: clamp(56px, 8vw, 96px);
-  background: var(--color-brand-950);
-  color: var(--color-brand-100);
+  background: var(--color-kh-footer);
+  color: var(--color-kh-sky);
 }
-/* Two courses of limestone in running bond: the wall's footing. */
-.foundation {
-  height: 24px;
-  background:
-    repeating-linear-gradient(90deg, var(--color-stone-200) 0 136px, var(--color-stone-400) 136px 138px) 0 0 / 100% 12px no-repeat,
-    repeating-linear-gradient(90deg, var(--color-stone-300) 0 68px, var(--color-stone-400) 68px 70px, var(--color-stone-300) 70px 136px, var(--color-stone-400) 136px 138px) 0 12px / 100% 12px no-repeat;
-  box-shadow: inset 0 -1px 0 rgb(92 74 46 / 0.4), inset 0 12px 0 -11px rgb(92 74 46 / 0.35);
+.site-footer.flush {
+  margin-top: 0;
 }
+.site-footer :focus-visible {
+  outline-color: #fff;
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-block: 28px;
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+/* The KHCC emblem: the logo's last 72px, on a white tile. */
+.mark {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: var(--radius-kh-4);
+  background: #fff;
+}
+.mark img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: right center;
+}
+.names {
+  display: grid;
+  font-size: 1rem;
+  line-height: 1.625rem;
+  font-weight: 700;
+  color: #fff;
+}
+
 .cols {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 32px;
-  padding-block: 44px 28px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 25px;
 }
-.domain {
-  margin-top: 2px;
-  font-size: 13px;
-  color: var(--color-brand-200);
+.col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-inline-start: 6px;
+}
+.col:nth-child(even)::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -13px;
+  top: 21px;
+  width: 1px;
+  height: 74px;
+  background: rgb(255 255 255 / 0.65);
+}
+.col-title {
+  font-size: var(--text-kh-small-action);
+  line-height: var(--text-kh-small-action--line-height);
+  font-weight: 700;
+  color: #fff;
 }
 .links {
-  margin-top: 14px;
   display: grid;
-  gap: 2px;
+  gap: 8px;
+  font-size: var(--text-kh-small-action);
+  line-height: var(--text-kh-small-action--line-height);
+  font-weight: 500;
 }
-.links a {
+.col-title a:hover,
+.links a:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.rule {
+  height: 1px;
+  border: 0;
+  background: rgb(255 255 255 / 0.65);
+}
+.legal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+.social {
+  display: flex;
+  gap: 16px;
+}
+.social img {
+  width: 24px;
+  height: 24px;
+}
+.copyright {
+  font-size: var(--text-kh-small-action);
+  line-height: var(--text-kh-small-action--line-height);
+  font-weight: 500;
+}
+
+/* The demo's own strip, under the designed footer. */
+.demo {
+  background: rgb(0 0 0 / 0.2);
+  font-size: 0.8125rem;
+  line-height: 1.8;
+}
+.demo-inner {
+  display: grid;
+  gap: 6px;
+  padding-block: 16px 24px;
+}
+.platform {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-bottom: 4px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.platform a {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  font-size: 15px;
+  min-height: 32px;
 }
-.links a:hover,
-h2 a:hover {
+.platform a:hover {
   color: #fff;
   text-decoration: underline;
 }
-.site-footer :focus-visible {
-  outline-color: var(--color-sun-400);
-}
-.fine {
-  display: grid;
-  gap: 6px;
-  padding-block: 20px 32px;
-  border-top: 1px solid rgb(210 234 244 / 0.16);
-  font-size: 13px;
-  line-height: 1.8;
-  color: var(--color-brand-200);
-}
-.pair {
-  text-align: start;
-}
-@media (width < 48rem) {
+
+@media (width >= 64rem) {
+  .main {
+    gap: 28px;
+    padding-block: 32px;
+  }
+  .mark {
+    width: 72px;
+    height: 72px;
+  }
+  .names {
+    font-size: var(--text-kh-heading-small);
+    line-height: var(--text-kh-heading-small--line-height);
+  }
   .cols {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 49px;
+  }
+  .col {
+    padding-inline-start: 36px;
+  }
+  .col:nth-child(even)::before {
+    content: none;
+  }
+  .col:not(:first-child)::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: -25px;
+    top: 22px;
+    width: 1px;
+    height: 94px;
+    background: rgb(255 255 255 / 0.65);
+  }
+  .col-title {
+    font-size: var(--text-kh-heading-compact);
+    line-height: var(--text-kh-heading-compact--line-height);
+  }
+  .links {
+    font-size: var(--text-kh-body);
+    line-height: var(--text-kh-body--line-height);
+  }
+  .legal {
+    flex-direction: row-reverse;
     gap: 24px;
+    text-align: start;
+  }
+  .social {
+    gap: 24px;
+  }
+  .social img {
+    width: 32px;
+    height: 32px;
+  }
+  .copyright {
+    flex: 1;
+    font-size: var(--text-kh-body);
+    line-height: var(--text-kh-body--line-height);
   }
 }
 </style>

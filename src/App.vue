@@ -32,7 +32,7 @@ function skipToContent() {
   <main id="main" tabindex="-1" class="outline-none">
     <RouterView />
   </main>
-  <SiteFooter v-if="!app && !admin" />
+  <SiteFooter v-if="!app && !admin" :flush="route.name === 'home'" />
   <ApiLogDrawer />
   <ToastRegion />
 </template>

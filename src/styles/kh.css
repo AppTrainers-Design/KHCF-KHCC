@@ -1,0 +1,110 @@
+/*
+ * KH components: the shared pieces of the Figma design system (container, buttons, tags,
+ * section headings). Tokens live in tokens.css; screens rebuilt from the Figma file opt in with `.kh`.
+ */
+@layer components {
+  .kh {
+    font-family: var(--font-kh);
+    color: var(--color-kh-ink);
+  }
+
+  /* 1440 artboard, 56px margins; narrower screens tighten the margins. */
+  .kh-container {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+  @media (width >= 48rem) {
+    .kh-container {
+      padding-inline: 32px;
+    }
+  }
+  @media (width >= 80rem) {
+    .kh-container {
+      padding-inline: 56px;
+    }
+  }
+
+  /* KHCF • Button / Arabic RTL */
+  .kh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: var(--radius-kh-10);
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    text-decoration: none;
+    transition:
+      background-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .kh-btn--primary {
+    background: var(--color-kh-primary);
+    color: #fff;
+  }
+  .kh-btn--primary:hover {
+    background: var(--color-kh-primary-hover);
+  }
+  .kh-btn--donate {
+    background: var(--color-kh-donation);
+    color: var(--color-kh-ink);
+  }
+  .kh-btn--donate:hover {
+    background: var(--color-kh-donation-hover);
+  }
+
+  /* KHCF • Tag/Section */
+  .kh-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 14px;
+    border-radius: 99px;
+    background: var(--color-kh-sky);
+    color: var(--color-kh-primary);
+    font-size: var(--text-kh-small-action);
+    line-height: var(--text-kh-small-action--line-height);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Section heading: a tag over a Metric-size title. */
+  .kh-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .kh-title {
+    font-size: 1.5rem;
+    line-height: 2.25rem;
+    font-weight: 700;
+    color: var(--color-kh-ink);
+  }
+  @media (width >= 64rem) {
+    .kh-title {
+      font-size: var(--text-kh-metric);
+      line-height: var(--text-kh-metric--line-height);
+    }
+  }
+
+  /* Circle / Icon: the outlined round holder for arrows and search. */
+  .kh-circle {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    border: 1px solid var(--color-kh-line);
+    border-radius: 99px;
+    background: #fff;
+  }
+
+  /* The icons are drawn pointing left, which is forward in Arabic; English turns them round. */
+  .kh-flip:dir(ltr) {
+    transform: scaleX(-1);
+  }
+}

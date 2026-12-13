@@ -77,3 +77,59 @@
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+/*
+ * KH design system: the identity in the "KHCF × KHCC — Website UX/UI" Figma file. Names follow the
+ * Figma variables (--kh-color-primary → --color-kh-primary, KH / Title → text-kh-title). Screens
+ * rebuilt from that file use these; the others keep the provisional tokens above until rebuilt.
+ */
+@theme static {
+  --color-kh-primary: #075dbb;
+  --color-kh-primary-hover: #054d9c; /* pressed/hover state, not in the Figma variables */
+  --color-kh-brand: #237a9b;
+  --color-kh-ink: #101e38;
+  --color-kh-body: #374762;
+  --color-kh-muted: #526480;
+  --color-kh-gray: #8a9fa7;
+  --color-kh-line: #cfddeb;
+  --color-kh-card-line: #dde5ee;
+  --color-kh-sky: #e0efff;
+  --color-kh-fog: #f0f7ff;
+  --color-kh-donation: #e8bd48; /* action/donation */
+  --color-kh-donation-hover: #ddaa2a;
+  --color-kh-orange: #a44a03;
+  --color-kh-peach: #fff0de;
+  --color-kh-violet: #7042ab;
+  --color-kh-lilac: #f0eafe;
+  --color-kh-teal: #057b6d;
+  --color-kh-mint: #e0f7ef;
+  --color-kh-footer: #102d53;
+
+  --font-kh: "Cairo Variable", system-ui, sans-serif;
+
+  /* KH type styles: size / line height (weights: Hero 800, Body and Lead 500, the rest 700) */
+  --text-kh-hero: 3.625rem;
+  --text-kh-hero--line-height: 5.1875rem;
+  --text-kh-metric: 2.625rem;
+  --text-kh-metric--line-height: 3.8125rem;
+  --text-kh-heading-small: 1.625rem;
+  --text-kh-heading-small--line-height: 2.375rem;
+  --text-kh-heading-compact: 1.375rem;
+  --text-kh-heading-compact--line-height: 2.25rem;
+  --text-kh-title: 1.25rem;
+  --text-kh-title--line-height: 2rem;
+  --text-kh-lead: 1.25rem;
+  --text-kh-lead--line-height: 2rem;
+  --text-kh-body: 1rem;
+  --text-kh-body--line-height: 1.625rem;
+  --text-kh-small-action: 0.875rem;
+  --text-kh-small-action--line-height: 1.4375rem;
+
+  --radius-kh-4: 4px;
+  --radius-kh-8: 8px;
+  --radius-kh-10: 10px;
+  --radius-kh-16: 16px;
+  --radius-kh-24: 24px;
+
+  --shadow-kh-lift: 0 6px 21px rgb(10 41 82 / 0.09); /* KH / Lift */
+}
