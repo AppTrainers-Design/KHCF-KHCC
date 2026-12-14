@@ -9,7 +9,7 @@ const { to } = useDoor()
 </script>
 
 <template>
-  <section class="kh-container section" aria-labelledby="home-paths">
+  <section class="kh-page section" aria-labelledby="home-paths">
     <h2 id="home-paths" class="title">{{ tx(paths.title) }}</h2>
     <ul class="list">
       <li v-for="item in paths.items" :key="item.id">
@@ -46,7 +46,7 @@ const { to } = useDoor()
   flex-direction: column;
   gap: 8px;
   height: 100%;
-  padding: 15px;
+  padding: 14px;
   border: 1px solid var(--color-kh-card-line);
   border-radius: var(--radius-kh-16);
   background: #fff;
@@ -60,11 +60,11 @@ const { to } = useDoor()
 }
 .path-title {
   font-size: 1.125rem;
-  line-height: 1.8rem;
+  line-height: 1.8125rem;
   font-weight: 700;
 }
 .path-text {
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   line-height: 1.5rem;
   font-weight: 500;
   color: var(--color-kh-body);
@@ -87,6 +87,12 @@ const { to } = useDoor()
   transform: scaleX(-1);
 }
 
+/* Phones: the 390 frame sets these cards 20px in from the edges. */
+@media (width < 48rem) {
+  .section {
+    padding-inline: 20px;
+  }
+}
 @media (width >= 48rem) {
   .list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -94,27 +100,29 @@ const { to } = useDoor()
 }
 @media (width >= 64rem) {
   .section {
-    gap: 18px;
-    padding-block: 36px;
+    gap: 12px;
+    padding-block: 20px 12px;
   }
   .title {
-    font-size: 2.25rem;
-    line-height: 3.6rem;
+    font-size: var(--text-kh-heading-small);
+    line-height: var(--text-kh-heading-small--line-height);
   }
+  /* 16 × 20 inside the 1px card line (Figma counts the stroke in the 128px card). */
   .path {
-    padding: 20px;
+    gap: 5px;
+    padding: 16px 20px;
   }
   .path-title {
-    font-size: 1.5rem;
-    line-height: 2.4rem;
+    font-size: var(--text-kh-title);
+    line-height: var(--text-kh-title--line-height);
   }
   .path-text {
-    font-size: 1.0625rem;
-    line-height: 1.7rem;
+    font-size: var(--text-kh-body);
+    line-height: var(--text-kh-body--line-height);
   }
   .path-cta {
-    font-size: 1.125rem;
-    line-height: 1.8rem;
+    font-size: var(--text-kh-action);
+    line-height: var(--text-kh-action--line-height);
   }
 }
 </style>

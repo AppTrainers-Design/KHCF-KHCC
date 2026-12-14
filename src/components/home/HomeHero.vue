@@ -10,7 +10,7 @@ import tracking from '@/assets/home/icons/tracking.svg'
 import plane from '@/assets/home/icons/plane.svg'
 import insurance from '@/assets/home/icons/insurance.svg'
 
-/** Figma 02 · Hero and 03 · Quick access: the photograph, the promise, the two first actions. */
+/** Figma Web / Hero / Homepage and 03 · Quick access: the photograph, the promise, the two first actions. */
 const { tx, l } = useLocalized()
 const { to } = useDoor()
 const icons: Record<QuickId, string> = { doctor, track: tracking, international: plane, insurance }
@@ -21,7 +21,7 @@ const icons: Record<QuickId, string> = { doctor, track: tracking, international:
     <div class="media">
       <img :src="consult" alt="" width="500" height="366" fetchpriority="high" />
     </div>
-    <div class="kh-container">
+    <div class="kh-page">
       <div class="copy">
         <p class="badge">
           <img :src="shield" alt="" width="22" height="22" />
@@ -43,7 +43,7 @@ const icons: Record<QuickId, string> = { doctor, track: tracking, international:
     </div>
   </section>
 
-  <div class="kh-container quick-wrap">
+  <div class="kh-page quick-wrap">
     <nav class="quick" :aria-label="l('روابط سريعة', 'Quick links')">
       <ul class="shortcuts">
         <li v-for="item in quickLinks" :key="item.id">
@@ -137,18 +137,17 @@ const icons: Record<QuickId, string> = { doctor, track: tracking, international:
   line-height: 1.75rem;
 }
 
-/* Desktop: the photograph takes the far half and fades under the copy (1440 artboard). */
+/* Desktop: Web / Hero / Desktop, 1440 × 352. The photograph covers the first 574px of the artboard
+   and stops 120px short of the 650px copy column; never narrower than 30% on small laptops. */
 @media (width >= 64rem) {
   .hero {
-    min-height: 548px;
+    min-height: 352px;
   }
-  /* Figma: the photo is 706 of the 1440 artboard, stopping 28px inside the 706px H1 frame that
-     ends at the 56px gutter; never narrower than 40% on small laptops. */
   .media {
     position: absolute;
     inset-block: 0;
     inset-inline-end: 0;
-    width: max(40%, calc(100% - 32px - 678px));
+    width: max(30%, calc(100% - 32px - 770px));
     height: auto;
   }
   .media::after {
@@ -159,42 +158,56 @@ const icons: Record<QuickId, string> = { doctor, track: tracking, international:
   }
   .copy {
     position: relative;
-    gap: 20px;
-    width: 581px;
-    min-height: 548px;
+    gap: 9px;
+    width: 650px;
+    min-height: 352px;
     justify-content: center;
-    padding-block: 56px 96px;
+    padding-block: 0 22px;
   }
   .badge {
-    font-size: 1rem;
-    line-height: 1.625rem;
+    gap: 6px;
+    padding: 3px 12px;
+    color: var(--color-kh-primary);
   }
   .badge img {
-    width: 22px;
-    height: 22px;
+    width: 17px;
+    height: 17px;
   }
   .h1 {
-    font-size: 4rem;
-    line-height: 5.1875rem;
+    font-size: var(--text-kh-page-heading);
+    line-height: var(--text-kh-page-heading--line-height);
   }
   .h1:lang(en) {
-    font-size: 3rem;
-    line-height: 3.75rem;
+    font-size: 2.125rem;
+    line-height: 3rem;
   }
   .lede {
-    max-width: 504px;
-    font-size: 1.5rem;
-    line-height: 2rem;
+    max-width: 565px;
+    font-size: var(--text-kh-body);
+    line-height: var(--text-kh-body--line-height);
+  }
+  .actions {
+    display: flex;
+    width: auto;
+    margin-top: 9px;
   }
   .action {
-    min-height: 64px;
-    font-size: var(--text-kh-heading-compact);
-    line-height: var(--text-kh-heading-compact--line-height);
+    min-width: 142px;
+    min-height: 44px;
+    padding-inline: 26px;
+    border-radius: var(--radius-kh-12);
+    font-size: var(--text-kh-action);
+    line-height: var(--text-kh-action--line-height);
   }
 }
 @media (width >= 80rem) {
   .media {
-    width: max(40%, calc(100% - max(0px, (100% - 1440px) / 2) - 56px - 678px));
+    width: max(30%, calc(100% - max(0px, (100% - 1440px) / 2) - 64px - 770px));
+  }
+}
+@media (width >= 90rem) {
+  .media {
+    width: calc(100% - max(0px, (100% - 1440px) / 2) - 96px - 770px);
   }
 }
 
@@ -286,42 +299,54 @@ const icons: Record<QuickId, string> = { doctor, track: tracking, international:
 }
 @media (width >= 64rem) {
   .quick-wrap {
-    margin-top: -56px;
+    margin-top: -32px;
   }
   .quick {
-    padding: 32px 24px;
+    padding: 13px 8px;
   }
   .shortcuts {
     display: flex;
-    gap: 33px;
+    gap: 0;
   }
   .shortcuts li {
     position: relative;
     flex: 1 1 0;
     min-width: 0;
   }
-  /* Divider: 86px hairlines between the four shortcuts. */
+  /* Divider: 44px hairlines between the four shortcuts. */
   .shortcuts li + li::before {
     content: '';
     position: absolute;
-    inset-inline-start: -17px;
+    inset-inline-start: 0;
     top: 50%;
     width: 1px;
-    height: 86px;
+    height: 44px;
     translate: 0 -50%;
     background: var(--color-kh-line);
   }
+  .shortcut {
+    min-height: 60px;
+    gap: 10px;
+    padding-inline: 10px;
+  }
   .shortcut-icon {
-    width: 68px;
-    height: 68px;
+    width: 44px;
+    height: 44px;
   }
   .shortcut-icon img {
-    width: 36px;
-    height: 36px;
+    width: 22px;
+    height: 22px;
+  }
+  .shortcut-copy {
+    gap: 0;
   }
   .shortcut-title {
-    font-size: var(--text-kh-title);
-    line-height: var(--text-kh-title--line-height);
+    font-size: var(--text-kh-action);
+    line-height: var(--text-kh-action--line-height);
+  }
+  .shortcut-text {
+    font-size: var(--text-kh-small);
+    line-height: var(--text-kh-small--line-height);
   }
 }
 </style>

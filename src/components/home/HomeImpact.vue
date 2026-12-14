@@ -104,20 +104,21 @@ const icons: Record<ImpactId, string> = { inpatient, funded, support }
 }
 @media (width >= 64rem) {
   .title {
-    font-size: var(--text-kh-metric);
-    line-height: var(--text-kh-metric--line-height);
+    font-size: var(--text-kh-section);
+    line-height: var(--text-kh-section--line-height);
   }
   .metric img {
     width: 86px;
     height: 86px;
   }
   .value {
-    font-size: var(--text-kh-hero);
-    line-height: var(--text-kh-hero--line-height);
+    font-size: var(--text-kh-metric);
+    line-height: var(--text-kh-metric--line-height);
+    font-weight: 700;
   }
   .label {
-    font-size: var(--text-kh-heading-compact);
-    line-height: var(--text-kh-heading-compact--line-height);
+    font-size: var(--text-kh-emphasis);
+    line-height: var(--text-kh-emphasis--line-height);
   }
 }
 </style>

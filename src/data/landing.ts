@@ -33,25 +33,25 @@ export const quickLinks: { id: QuickId; title: L10n; text: L10n; path: string }[
   {
     id: 'doctor',
     title: { ar: 'ابحث عن طبيب', en: 'Find a doctor' },
-    text: { ar: 'تعرّف على أطبائنا المتخصصين واحجز موعدك.', en: 'Meet our specialists and book your appointment.' },
+    text: { ar: 'دليل الأطباء وحجز المواعيد', en: 'Doctor directory and appointments' },
     path: 'khcc/doctors',
   },
   {
     id: 'track',
     title: { ar: 'متابعة طلب', en: 'Track a request' },
-    text: { ar: 'تحقّق من حالة طلبك بسهولة.', en: 'Check the status of your request easily.' },
+    text: { ar: 'تحقّق من حالة طلبك', en: 'Check your request status' },
     path: 'track',
   },
   {
     id: 'international',
     title: { ar: 'المرضى الدوليون', en: 'International patients' },
-    text: { ar: 'خدمات متكاملة للمرضى من خارج الأردن.', en: 'Complete services for patients from outside Jordan.' },
+    text: { ar: 'خدمات المرضى من خارج الأردن', en: 'Services for patients from abroad' },
     path: 'khcc/international',
   },
   {
     id: 'insurance',
     title: { ar: 'التأمين ضد السرطان', en: 'Cancer care insurance' },
-    text: { ar: 'تعرّف على خيارات التغطية وآلية الاشتراك.', en: 'See the cover options and how to subscribe.' },
+    text: { ar: 'خيارات التغطية والاشتراك', en: 'Cover options and subscription' },
     path: 'cci',
   },
 ]
@@ -180,30 +180,51 @@ export const impact = {
   ] as { id: ImpactId; value: string; label: L10n }[],
 }
 
-export const stories = {
-  title: { ar: 'قصص التعافي', en: 'Recovery stories' },
-  text: { ar: 'حكايات يرويها أصحابها.', en: 'Told by the people who lived them.' },
+/** Figma 12 · Hope stories / Carousel: three illustrative stories, one slide at a time. */
+export type HopeId = 'school' | 'family' | 'volunteer'
+export const hopeStories = {
+  title: { ar: 'قصص الأمل', en: 'Stories of hope' },
+  kind: { ar: 'قصة توضيحية', en: 'Illustrative story' },
+  read: { ar: 'اقرأ القصة', en: 'Read the story' },
+  all: { label: { ar: 'كل القصص', en: 'All stories' }, path: 'stories' } as Cta,
   previous: { ar: 'القصة السابقة', en: 'Previous story' },
   next: { ar: 'القصة التالية', en: 'Next story' },
-  // Figma: 64 · حكاية تعافٍ (no demo page yet: the "being built" plaque)
-  items: [{ id: 'garden', label: { ar: 'شاهد قصة تعافٍ', en: 'Watch a recovery story' }, path: 'stories' }] as {
-    id: string
-    label: L10n
-    path: string
-  }[],
+  // Figma 64 · حكاية تعافٍ, 101 · حكاية قبل النوم and 102 · حتى آخر الممرّ (pages still to come)
+  items: [
+    {
+      id: 'school',
+      title: { ar: 'أول يوم بعد الغياب', en: 'The first day back' },
+      text: { ar: 'في جيب الحقيبة ورقة صغيرة طوتها صديقتها أربع مرات.', en: 'In the bag’s front pocket, a small note her friend had folded four times.' },
+      path: 'stories/first-day-back',
+    },
+    {
+      id: 'family',
+      title: { ar: 'حكاية قبل النوم', en: 'A bedtime story' },
+      text: { ar: 'كيف بقي موعد الحكاية ثابتًا بين البيت وغرفة المستشفى؟', en: 'How story time stayed the same at home and in the hospital room.' },
+      path: 'stories/bedtime-story',
+    },
+    {
+      id: 'volunteer',
+      title: { ar: 'حتى آخر الممرّ', en: 'To the end of the corridor' },
+      text: { ar: 'في أول يوم تطوّع، غيّر سؤال صغير طريقة استقبال الزوّار.', en: 'On a first day of volunteering, one small question changed how visitors are welcomed.' },
+      path: 'stories/end-of-the-corridor',
+    },
+  ] as { id: HopeId; title: L10n; text: L10n; path: string }[],
 }
 
+/** Figma 09 · Donation / Quick donation: frequency, destination and a preset amount. */
 export const giving = {
   title: { ar: 'ساهم في علاج المرضى', en: 'Help fund patients’ treatment' },
   frequency: { ar: 'تكرار التبرّع', en: 'How often' },
-  once: { ar: 'لمرّة واحدة', en: 'One-time' },
+  once: { ar: 'لمرة واحدة', en: 'One-time' },
   monthly: { ar: 'شهريًا', en: 'Monthly' },
-  purposeLabel: { ar: 'وجهة التبرّع', en: 'Where it goes' },
-  purposePlaceholder: { ar: 'اختر وجهة التبرّع', en: 'Choose where it goes' },
-  amountLabel: { ar: 'مبلغ التبرّع', en: 'Donation amount' },
-  amountPlaceholder: { ar: 'أدخل مبلغ التبرّع', en: 'Enter an amount' },
+  destinationLabel: { ar: 'وجهة التبرّع', en: 'Where it goes' },
+  destination: { title: { ar: 'العودة إلى المدرسة', en: 'Back to school' }, campaign: 'children' },
+  change: { label: { ar: 'تغيير الوجهة', en: 'Change' }, path: 'campaigns' } as Cta,
+  amountLabel: { ar: 'المبلغ بالدينار الأردني', en: 'Amount in Jordanian dinars' },
+  amounts: [10, 25, 50, 75, 100],
   currency: { ar: 'د.أ', en: 'JOD' },
-  submit: { ar: 'تبرّع الآن', en: 'Donate now' },
+  submit: { ar: 'متابعة التبرّع', en: 'Continue to donate' },
 }
 
 export type CampaignId = 'fund' | 'gaza' | 'school'

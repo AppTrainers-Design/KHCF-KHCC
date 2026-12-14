@@ -140,32 +140,36 @@ const { to } = useDoor()
     min-width: 0;
   }
   .title {
-    font-size: 2.125rem;
-    line-height: 3.25rem;
+    font-size: var(--text-kh-section);
+    line-height: var(--text-kh-section--line-height);
   }
   .lede {
-    font-size: var(--text-kh-lead);
-    line-height: var(--text-kh-lead--line-height);
+    font-size: var(--text-kh-body);
+    line-height: var(--text-kh-body--line-height);
   }
   .points {
     gap: 16px;
   }
   .point {
-    font-size: var(--text-kh-title);
-    line-height: var(--text-kh-title--line-height);
+    min-height: 30px;
+    font-size: var(--text-kh-body);
+    line-height: var(--text-kh-body--line-height);
   }
   .point img {
     width: 30px;
     height: 30px;
   }
   .cta {
-    width: 226px;
-    min-height: 56px;
-    font-size: var(--text-kh-title);
-    line-height: var(--text-kh-title--line-height);
+    width: 168px;
+    min-height: 48px;
+    font-size: var(--text-kh-action);
+    line-height: var(--text-kh-action--line-height);
   }
   .cta-arrow {
-    inset-inline-end: 24px;
+    inset-inline-end: 18px;
+    width: 20px;
+    height: 20px;
+    margin-top: -10px;
   }
 }
 </style>

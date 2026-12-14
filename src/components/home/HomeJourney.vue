@@ -145,7 +145,7 @@ const icons: Record<JourneyId, string> = { documents, upload, track, visit }
     position: absolute;
     display: block;
     inset-inline: 12.5%;
-    top: 65px;
+    top: 47px;
     width: 75%;
     height: 2px;
     max-width: none;
@@ -157,12 +157,12 @@ const icons: Record<JourneyId, string> = { documents, upload, track, visit }
     min-width: 0;
   }
   .symbol {
-    width: 132px;
-    height: 132px;
+    width: 96px;
+    height: 96px;
   }
   .symbol img {
-    width: 75px;
-    height: 75px;
+    width: 50px;
+    height: 50px;
   }
   .details {
     align-items: center;
@@ -170,25 +170,25 @@ const icons: Record<JourneyId, string> = { documents, upload, track, visit }
     text-align: center;
   }
   .step-title {
-    font-size: var(--text-kh-heading-small);
-    line-height: var(--text-kh-heading-small--line-height);
+    font-size: var(--text-kh-title);
+    line-height: var(--text-kh-title--line-height);
   }
   .step-text {
     max-width: 245px;
-    font-size: var(--text-kh-lead);
-    line-height: var(--text-kh-lead--line-height);
+    font-size: var(--text-kh-body);
+    line-height: var(--text-kh-body--line-height);
   }
   .start-btn {
-    width: 332px;
-    min-height: 62px;
-    font-size: var(--text-kh-heading-compact);
-    line-height: var(--text-kh-heading-compact--line-height);
+    width: 218px;
+    min-height: 48px;
+    font-size: var(--text-kh-action);
+    line-height: var(--text-kh-action--line-height);
   }
   .start-arrow {
-    inset-inline-end: 30px;
-    width: 30px;
-    height: 30px;
-    margin-top: -15px;
+    inset-inline-end: 18px;
+    width: 20px;
+    height: 20px;
+    margin-top: -10px;
   }
 }
 </style>

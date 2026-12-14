@@ -174,16 +174,16 @@ const images: Record<NewsCardId, string> = { radiation, lab, awareness }
     padding: 44px 48px;
   }
   .all {
-    font-size: var(--text-kh-title);
-    line-height: var(--text-kh-title--line-height);
+    font-size: var(--text-kh-action);
+    line-height: var(--text-kh-action--line-height);
   }
   .all img {
     width: 26px;
     height: 26px;
   }
   .card-title {
-    font-size: var(--text-kh-heading-small);
-    line-height: var(--text-kh-heading-small--line-height);
+    font-size: var(--text-kh-title);
+    line-height: var(--text-kh-title--line-height);
   }
 }
 </style>

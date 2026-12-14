@@ -116,16 +116,19 @@ const { to } = useDoor()
     padding-block: 44px;
   }
   .lede {
-    font-size: var(--text-kh-lead);
-    line-height: var(--text-kh-lead--line-height);
+    font-size: var(--text-kh-body);
+    line-height: var(--text-kh-body--line-height);
   }
+  /* Two 186px buttons, 24 apart, from the start of the copy column. */
   .choices {
+    display: flex;
     gap: 24px;
   }
   .choice {
-    min-height: 60px;
-    font-size: var(--text-kh-title);
-    line-height: var(--text-kh-title--line-height);
+    width: 186px;
+    min-height: 48px;
+    font-size: var(--text-kh-action);
+    line-height: var(--text-kh-action--line-height);
   }
   .illustration {
     flex: 1 1 0;

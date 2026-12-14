@@ -124,11 +124,29 @@
   --text-kh-body--line-height: 1.625rem;
   --text-kh-small-action: 0.875rem;
   --text-kh-small-action--line-height: 1.4375rem;
+  --text-kh-action: 1rem; /* KH / Action, 700 */
+  --text-kh-action--line-height: 1.625rem;
+  --text-kh-small: 0.875rem; /* KH / Small, 500 */
+  --text-kh-small--line-height: 1.4375rem;
+
+  /* KH / Desktop styles: the 1440 frames since the December 2026 density pass */
+  --text-kh-display: 3rem; /* 800 */
+  --text-kh-display--line-height: 4rem;
+  --text-kh-page-heading: 2.375rem; /* 800 */
+  --text-kh-page-heading--line-height: 3.25rem;
+  --text-kh-section: 2rem; /* 700 */
+  --text-kh-section--line-height: 2.875rem;
+  --text-kh-intro: 1.125rem; /* 500 */
+  --text-kh-intro--line-height: 1.875rem;
+  --text-kh-emphasis: 1.125rem; /* 700 */
+  --text-kh-emphasis--line-height: 1.75rem;
 
   --radius-kh-4: 4px;
   --radius-kh-8: 8px;
   --radius-kh-10: 10px;
+  --radius-kh-12: 12px;
   --radius-kh-16: 16px;
+  --radius-kh-20: 20px;
   --radius-kh-24: 24px;
 
   --shadow-kh-lift: 0 6px 21px rgb(10 41 82 / 0.09); /* KH / Lift */

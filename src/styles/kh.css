@@ -26,6 +26,29 @@
     }
   }
 
+  /* The Web header, hero, footer and inner pages sit on 96px margins of the 1440 artboard. */
+  .kh-page {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+  @media (width >= 48rem) {
+    .kh-page {
+      padding-inline: 32px;
+    }
+  }
+  @media (width >= 80rem) {
+    .kh-page {
+      padding-inline: 64px;
+    }
+  }
+  @media (width >= 90rem) {
+    .kh-page {
+      padding-inline: 96px;
+    }
+  }
+
   /* KHCF • Button / Arabic RTL */
   .kh-btn {
     display: inline-flex;
@@ -81,15 +104,25 @@
     gap: 8px;
   }
   .kh-title {
-    font-size: 1.5rem;
-    line-height: 2.25rem;
+    font-size: var(--text-kh-heading-compact);
+    line-height: var(--text-kh-heading-compact--line-height);
     font-weight: 700;
     color: var(--color-kh-ink);
   }
   @media (width >= 64rem) {
     .kh-title {
-      font-size: var(--text-kh-metric);
-      line-height: var(--text-kh-metric--line-height);
+      font-size: var(--text-kh-section);
+      line-height: var(--text-kh-section--line-height);
+    }
+  }
+
+  /* Home: 24px of white between the desktop sections, after the header-hero-paths block, and above the footer. */
+  @media (width >= 64rem) {
+    .kh.home {
+      padding-block-end: 24px;
+    }
+    .kh.home > :nth-child(n + 4) {
+      margin-block-start: 24px;
     }
   }
 

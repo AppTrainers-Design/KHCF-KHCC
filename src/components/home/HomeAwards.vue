@@ -101,29 +101,35 @@ const { to } = useDoor()
     gap: 18px;
     padding-block: 36px;
   }
+  /* Figma keeps the older, taller text boxes here (57.6 / 28.8 / 51.2 / 30.4), so the block stays 373 tall. */
   .title {
-    font-size: 2.25rem;
-    line-height: 3.6rem;
+    min-height: 3.6rem;
+    font-size: var(--text-kh-section);
+    line-height: var(--text-kh-section--line-height);
   }
   .text {
-    font-size: 1.125rem;
-    line-height: 1.8rem;
+    min-height: 1.8rem;
+    font-size: var(--text-kh-body);
+    line-height: var(--text-kh-body--line-height);
   }
   .card {
     gap: 8px;
     padding: 20px;
   }
   .name {
-    font-size: 2rem;
-    line-height: 3.2rem;
+    min-height: 3.2rem;
+    font-size: var(--text-kh-heading-small);
+    line-height: var(--text-kh-heading-small--line-height);
   }
   .desc {
-    font-size: 1.1875rem;
-    line-height: 1.9rem;
+    min-height: 1.9rem;
+    font-size: var(--text-kh-body);
+    line-height: var(--text-kh-body--line-height);
   }
   .more {
-    font-size: 1.125rem;
-    line-height: 1.8rem;
+    min-height: 1.8rem;
+    font-size: var(--text-kh-action);
+    line-height: var(--text-kh-action--line-height);
   }
 }
 </style>

@@ -172,5 +172,9 @@ const images: Record<ServiceId, string> = { clinic, physician, visit, detection,
   .list {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
+  .card-title {
+    font-size: var(--text-kh-emphasis);
+    line-height: var(--text-kh-emphasis--line-height);
+  }
 }
 </style>

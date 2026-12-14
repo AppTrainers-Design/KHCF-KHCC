@@ -24,7 +24,7 @@ const platform = ['guide', 'track', 'privacy', 'credits', 'app', 'agent', 'partn
 
 <template>
   <footer class="kh site-footer" :class="{ flush }">
-    <div class="kh-container main">
+    <div class="kh-page main">
       <p class="wordmark">
         <span class="mark"><img :src="logo" alt="" width="376" height="72" /></span>
         <span class="names">
@@ -61,7 +61,7 @@ const platform = ['guide', 'track', 'privacy', 'credits', 'app', 'agent', 'partn
     </div>
 
     <div class="demo">
-      <div class="kh-container demo-inner">
+      <div class="kh-page demo-inner">
         <nav :aria-label="t('footer.platform')">
           <ul class="platform">
             <li v-for="key in platform" :key="key">
@@ -219,18 +219,19 @@ const platform = ['guide', 'track', 'privacy', 'credits', 'app', 'agent', 'partn
   text-decoration: underline;
 }
 
+/* Desktop: Web / Footer / Desktop, 1440 × 347 on 96px margins. */
 @media (width >= 64rem) {
   .main {
-    gap: 28px;
-    padding-block: 32px;
+    gap: 20px;
+    padding-block: 26px;
   }
   .mark {
     width: 72px;
     height: 72px;
   }
   .names {
-    font-size: var(--text-kh-heading-small);
-    line-height: var(--text-kh-heading-small--line-height);
+    font-size: var(--text-kh-title);
+    line-height: var(--text-kh-title--line-height);
   }
   .cols {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -246,14 +247,14 @@ const platform = ['guide', 'track', 'privacy', 'credits', 'app', 'agent', 'partn
     content: '';
     position: absolute;
     inset-inline-start: -25px;
-    top: 22px;
+    top: 18px;
     width: 1px;
     height: 94px;
     background: rgb(255 255 255 / 0.65);
   }
   .col-title {
-    font-size: var(--text-kh-heading-compact);
-    line-height: var(--text-kh-heading-compact--line-height);
+    font-size: var(--text-kh-emphasis);
+    line-height: var(--text-kh-emphasis--line-height);
   }
   .links {
     font-size: var(--text-kh-body);
@@ -273,8 +274,8 @@ const platform = ['guide', 'track', 'privacy', 'credits', 'app', 'agent', 'partn
   }
   .copyright {
     flex: 1;
-    font-size: var(--text-kh-body);
-    line-height: var(--text-kh-body--line-height);
+    font-size: var(--text-kh-small);
+    line-height: var(--text-kh-small--line-height);
   }
 }
 </style>

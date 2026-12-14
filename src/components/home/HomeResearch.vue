@@ -110,7 +110,7 @@ const { to } = useDoor()
 
 @media (width >= 64rem) {
   .research {
-    min-height: 387px;
+    min-height: 322px;
   }
   /* 720 of the 1440 artboard; the copy column (920) slides 200px over it. */
   .media {
@@ -133,25 +133,23 @@ const { to } = useDoor()
     padding-inline: 56px 144px;
   }
   .title {
-    font-size: var(--text-kh-hero);
-    line-height: var(--text-kh-hero--line-height);
-  }
-  .lede {
-    font-size: var(--text-kh-heading-small);
-    line-height: var(--text-kh-heading-small--line-height);
+    font-size: var(--text-kh-section);
+    line-height: var(--text-kh-section--line-height);
     font-weight: 700;
   }
+  .lede {
+    font-size: var(--text-kh-intro);
+    line-height: var(--text-kh-intro--line-height);
+  }
   .action {
-    width: 380px;
-    min-height: 58px;
-    padding-inline: 12px 42px;
-    font-size: var(--text-kh-heading-compact);
-    line-height: var(--text-kh-heading-compact--line-height);
+    width: 222px;
+    min-height: 48px;
+    padding-inline: 12px 38px;
+    font-size: var(--text-kh-action);
+    line-height: var(--text-kh-action--line-height);
   }
   .action img {
-    inset-inline-end: 30px;
-    width: 30px;
-    height: 30px;
+    inset-inline-end: 18px;
   }
 }
 </style>

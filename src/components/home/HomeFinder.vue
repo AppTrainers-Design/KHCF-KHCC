@@ -144,18 +144,18 @@ function search() {
 
 @media (width >= 64rem) {
   .finder-wrap {
-    padding: 40px 24px 28px;
+    padding: 24px 24px 28px;
   }
   .finder {
     flex-direction: row;
     align-items: center;
     gap: 32px;
-    padding: 44px 36px;
+    padding: 26px 36px;
   }
   .label {
     flex: none;
-    font-size: var(--text-kh-heading-small);
-    line-height: var(--text-kh-heading-small--line-height);
+    font-size: var(--text-kh-title);
+    line-height: var(--text-kh-title--line-height);
   }
   .label img {
     width: 66px;
@@ -176,19 +176,19 @@ function search() {
   }
   .finder-field input,
   .finder-field select {
-    height: 68px;
-    font-size: var(--text-kh-lead);
+    height: 50px;
+    font-size: var(--text-kh-body);
   }
   .submit {
     flex: none;
     width: 180px;
-    min-height: 68px;
-    font-size: var(--text-kh-heading-compact);
-    line-height: var(--text-kh-heading-compact--line-height);
+    min-height: 48px;
+    font-size: var(--text-kh-action);
+    line-height: var(--text-kh-action--line-height);
   }
   .submit img {
-    width: 30px;
-    height: 30px;
+    width: 20px;
+    height: 20px;
   }
 }
 </style>

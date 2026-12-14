@@ -154,13 +154,13 @@ const { to } = useDoor()
     min-width: 0;
   }
   .title {
-    font-size: var(--text-kh-hero);
-    line-height: var(--text-kh-hero--line-height);
+    font-size: var(--text-kh-section);
+    line-height: var(--text-kh-section--line-height);
+    font-weight: 700;
   }
   .caption {
-    font-size: var(--text-kh-heading-small);
-    line-height: var(--text-kh-heading-small--line-height);
-    font-weight: 700;
+    font-size: var(--text-kh-intro);
+    line-height: var(--text-kh-intro--line-height);
   }
   .stores {
     height: 78px;

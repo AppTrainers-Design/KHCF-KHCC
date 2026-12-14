@@ -28,7 +28,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 <template>
   <header class="site-header kh vt-header">
-    <div class="kh-container bar">
+    <div class="kh-page bar">
       <RouterLink :to="to('')" class="brand" :aria-label="`${t('brand.khcf')} · ${t('brand.khcc')} · ${t('brand.home')}`">
         <img :src="logo" alt="" width="376" height="72" />
       </RouterLink>
@@ -71,7 +71,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     </div>
 
     <div v-show="open" id="site-menu" class="menu-panel">
-      <nav class="kh-container" :aria-label="t('nav.menu')">
+      <nav class="kh-page" :aria-label="t('nav.menu')">
         <ul>
           <li v-for="item in KH_NAV" :key="item.path">
             <RouterLink :to="to(item.path)" class="menu-link">{{ tx(item.label) }}</RouterLink>
@@ -218,58 +218,46 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   font-size: var(--text-kh-title);
 }
 
-/* Desktop: the full bar of the 1440 artboard. */
+/* Desktop: Web / Header / Desktop, 1440 × 68 on 96px margins; the links share the free space evenly. */
 @media (width >= 72rem) {
   .bar {
-    min-height: 94px;
-    padding-block: 20px;
+    min-height: 68px;
+    padding-block: 12px;
   }
   .brand img {
-    width: 210px;
+    width: 200px;
   }
   .primary {
     display: flex;
-    gap: 24px;
-  }
-  .tools {
-    gap: 12px;
-  }
-  .tool {
-    width: 50px;
-    height: 50px;
-    border-color: var(--color-kh-line);
-  }
-  .search img {
-    width: 24px;
-    height: 24px;
-  }
-  .portal {
-    display: inline-flex;
-    width: 140px;
-    min-height: 54px;
-    font-size: var(--text-kh-title);
-    line-height: var(--text-kh-title--line-height);
-  }
-  .menu-btn,
-  .menu-panel {
-    display: none !important;
-  }
-}
-@media (width >= 90rem) {
-  .brand img {
-    width: 244px;
-  }
-  .primary {
-    gap: 40px;
+    flex: 1;
+    justify-content: space-evenly;
   }
   .nav-link {
-    font-size: 1.125rem;
+    font-size: var(--text-kh-action);
+    line-height: var(--text-kh-action--line-height);
   }
   .tools {
     gap: 16px;
   }
+  .tool {
+    border-color: var(--color-kh-line);
+  }
+  .search img {
+    width: 20px;
+    height: 20px;
+  }
   .portal {
-    margin-inline-start: 24px;
+    display: inline-flex;
+    width: 132px;
+    height: 44px;
+    min-height: 0;
+    padding-block: 0;
+    font-size: var(--text-kh-action);
+    line-height: var(--text-kh-action--line-height);
+  }
+  .menu-btn,
+  .menu-panel {
+    display: none !important;
   }
 }
 </style>

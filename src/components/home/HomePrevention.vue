@@ -176,16 +176,16 @@ const images: Record<PreventionId, string> = { ribbon, periodic, walk }
     padding: 44px 48px;
   }
   .more {
-    font-size: var(--text-kh-title);
-    line-height: var(--text-kh-title--line-height);
+    font-size: var(--text-kh-action);
+    line-height: var(--text-kh-action--line-height);
   }
   .more img {
     width: 26px;
     height: 26px;
   }
   .card-title {
-    font-size: var(--text-kh-heading-small);
-    line-height: var(--text-kh-heading-small--line-height);
+    font-size: var(--text-kh-title);
+    line-height: var(--text-kh-title--line-height);
   }
 }
 </style>

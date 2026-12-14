@@ -92,15 +92,20 @@ const { to } = useDoor()
     max-width: 448px;
   }
   .lede {
-    font-size: var(--text-kh-lead);
-    line-height: var(--text-kh-lead--line-height);
+    font-size: var(--text-kh-body);
+    line-height: var(--text-kh-body--line-height);
   }
   .action {
-    min-width: 298px;
-    min-height: 62px;
+    min-width: 192px;
+    min-height: 48px;
     padding-inline: 12px 36px;
-    font-size: var(--text-kh-title);
-    line-height: var(--text-kh-title--line-height);
+    font-size: var(--text-kh-action);
+    line-height: var(--text-kh-action--line-height);
+  }
+  .action img {
+    inset-inline-end: 18px;
+    width: 20px;
+    height: 20px;
   }
 }
 </style>
