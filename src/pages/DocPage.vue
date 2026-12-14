@@ -18,6 +18,8 @@ import DoctorCard from '@/components/page/DoctorCard.vue'
 import CourseBlock from '@/components/stone/CourseBlock.vue'
 import PhotoBlock from '@/components/stone/PhotoBlock.vue'
 import StonePlate from '@/components/stone/StonePlate.vue'
+import KhInnerPage from '@/components/kh/KhInnerPage.vue'
+import { khPage } from '@/data/khPages'
 import ComingSoon from './ComingSoon.vue'
 
 /**
@@ -30,13 +32,16 @@ const { t, tx, num, isAr } = useLocalized()
 const { to } = useDoor()
 
 const path = computed(() => route.path.replace(/^\/(ar|en)\/(?:app\/)?/, '').replace(/\/$/, ''))
-const page = computed(() => publicDoc(path.value))
+// A page rebuilt from the Figma template takes the path over from the older content.
+const kh = computed(() => khPage(path.value))
+const page = computed(() => (kh.value ? undefined : publicDoc(path.value)))
 const doc = computed(() => (page.value?.kind === 'doc' ? page.value : undefined))
 const index = computed(() => (page.value?.kind === 'index' ? page.value : undefined))
 const team = computed(() => (doc.value?.team ? doctors.filter((d) => d.specialty === doc.value!.team) : []))
 
-useTitle(() => (page.value ? tx(page.value.title) : t('soon.title')))
+useTitle(() => (kh.value ? '' : page.value ? tx(page.value.title) : t('soon.title')))
 watchEffect(() => {
+  if (kh.value) return
   const description = page.value?.lede
   if (description) document.querySelector('meta[name="description"]')?.setAttribute('content', tx(description))
 })
@@ -53,7 +58,8 @@ const formKey = computed(() => `f-${path.value.replace(/\W+/g, '-')}`)
 </script>
 
 <template>
-  <ComingSoon v-if="!page" />
+  <KhInnerPage v-if="kh" :key="kh.id" :page="kh" />
+  <ComingSoon v-else-if="!page" />
 
   <!-- An index: the section's pages as one course of blocks -->
   <template v-else-if="index">

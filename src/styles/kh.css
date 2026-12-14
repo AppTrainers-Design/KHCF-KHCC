@@ -141,3 +141,8 @@
     transform: scaleX(-1);
   }
 }
+
+/* Inner pages built from the Figma template end on white or fog, straight onto the footer. */
+#main:has(> .kh-inner) + .site-footer {
+  margin-top: 0;
+}
