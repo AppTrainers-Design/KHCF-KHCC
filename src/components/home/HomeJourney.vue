@@ -128,7 +128,7 @@ const icons: Record<JourneyId, string> = { documents, upload, track, visit }
   margin-top: -11px;
 }
 
-@media (width >= 64rem) {
+@media (width >= 48rem) {
   .section {
     gap: 24px;
     padding-block: 40px;
@@ -190,5 +190,11 @@ const icons: Record<JourneyId, string> = { documents, upload, track, visit }
     height: 20px;
     margin-top: -10px;
   }
+}
+
+@media (48rem <= width < 64rem) {
+  .steps { gap: 12px; }
+  .step-title { font-size: 1.125rem; line-height: 1.6; }
+  .step-text { font-size: 1rem; line-height: 1.5; }
 }
 </style>

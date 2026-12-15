@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { UserRound } from 'lucide-vue-next'
 import { useRoute } from 'vue-router'
 import { useLocalized } from '@/composables/useLocalized'
 import { useDoor } from '@/composables/useDoor'
@@ -48,6 +49,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           :title="t('lang.label')"
         >
           {{ t('lang.short') }}
+        </RouterLink>
+        <RouterLink :to="to('account')" class="kh-circle tool account" :aria-label="t('nav.account')" :title="t('nav.account')">
+          <UserRound :size="20" aria-hidden="true" />
         </RouterLink>
         <RouterLink :to="to('search')" class="kh-circle tool search" :aria-label="t('nav.search')" :title="t('nav.search')">
           <img :src="searchIcon" alt="" width="24" height="24" />
@@ -219,6 +223,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 }
 
 /* Desktop: Web / Header / Desktop, 1440 × 68 on 96px margins; the links share the free space evenly. */
+.account { display: none; }
+@media (width >= 48rem) {
+  .account { display: inline-grid; }
+}
+@media (48rem <= width < 72rem) {
+  .bar { min-height: 86px; padding-inline: 32px; }
+  .brand img { width: 210px; }
+  .tools { flex: 1; max-width: 472px; justify-content: space-between; }
+  .portal { display: inline-flex; order: -1; min-height: 50px; min-width: 134px; }
+  .tool { border-color: var(--color-kh-line); }
+}
 @media (width >= 72rem) {
   .bar {
     min-height: 68px;

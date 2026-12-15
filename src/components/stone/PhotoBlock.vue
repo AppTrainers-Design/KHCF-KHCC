@@ -35,11 +35,9 @@ const src = computed(() => `${base}images/${p.value.file}-${p.value.widths[0]}.w
   position: relative;
   margin: 0;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: var(--radius-kh-16);
   background: var(--color-stone-300);
-  box-shadow:
-    inset 0 0 0 1px rgb(92 74 46 / 0.25),
-    var(--shadow-block);
+  box-shadow: var(--shadow-kh-lift);
 }
 img {
   display: block;
@@ -54,7 +52,7 @@ figcaption {
   display: flex;
   gap: 4px;
   padding: 4px 8px;
-  background: rgb(5 31 47 / 0.72);
+  background: rgb(16 45 83 / 0.72);
   color: #fff;
   font-size: 11px;
   line-height: 1.4;

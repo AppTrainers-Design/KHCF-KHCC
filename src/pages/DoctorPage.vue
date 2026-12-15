@@ -9,6 +9,8 @@ import { useTitle } from '@/composables/useTitle'
 import { useDoctors } from '@/composables/useDoctors'
 import { doctorById } from '@/data/doctors'
 import { trials } from '@/data/trials'
+import KhDoctorProfile from '@/components/kh/KhDoctorProfile.vue'
+import { breastTeam } from '@/data/khDoctors'
 import PageHero from '@/components/page/PageHero.vue'
 import RelatedLinks from '@/components/page/RelatedLinks.vue'
 import StonePlate from '@/components/stone/StonePlate.vue'
@@ -23,9 +25,10 @@ const { t, tx, isAr } = useLocalized()
 const { to } = useDoor()
 const { role, rank, languages, days, plate, specialtyName } = useDoctors()
 
+const figmaDoctor = computed(() => breastTeam.find((doctor) => doctor.id === route.params.id))
 const d = computed(() => doctorById(String(route.params.id)))
 const led = computed(() => (d.value ? trials.filter((x) => x.lead === d.value!.id) : []))
-useTitle(() => (d.value ? tx(d.value.name) : t('soon.title')))
+useTitle(() => (figmaDoctor.value ? tx(figmaDoctor.value.name) : (d.value ? tx(d.value.name) : t('soon.title'))))
 
 const lede = computed(() => (d.value ? { ar: role(d.value), en: role(d.value) } : undefined))
 const bio = computed(() => {
@@ -36,7 +39,8 @@ const bio = computed(() => {
 </script>
 
 <template>
-  <ComingSoon v-if="!d" />
+  <KhDoctorProfile v-if="figmaDoctor" :doctor="figmaDoctor" />
+  <ComingSoon v-else-if="!d" />
   <template v-else>
     <PageHero :title="d.name" :lede="lede">
       <p class="demo">{{ t('doctors.demo') }}</p>
@@ -99,8 +103,9 @@ const bio = computed(() => {
   padding: 4px 10px;
   font-size: 13.5px;
   font-weight: 700;
-  color: var(--color-stone-800);
-  box-shadow: inset 0 0 0 1.5px var(--color-stone-600);
+  color: var(--color-kh-primary);
+  background: var(--color-kh-sky);
+  border-radius: 999px;
 }
 .book {
   display: flex;

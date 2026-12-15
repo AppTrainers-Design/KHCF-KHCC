@@ -91,7 +91,7 @@ const json = (v: unknown) => JSON.stringify(v, null, 2)
 
 <style scoped>
 .drawer::backdrop {
-  background: rgb(5 31 47 / 0.45);
+  background: rgb(16 45 83 / 0.45);
 }
 .drawer {
   position: fixed;
@@ -105,7 +105,7 @@ const json = (v: unknown) => JSON.stringify(v, null, 2)
   overflow-y: auto;
   background: var(--color-stone-50);
   color: var(--color-ink-900);
-  box-shadow: -12px 0 32px rgb(5 31 47 / 0.3);
+  box-shadow: -12px 0 32px rgb(16 45 83 / 0.3);
 }
 .head {
   position: sticky;
@@ -163,7 +163,7 @@ const json = (v: unknown) => JSON.stringify(v, null, 2)
 .sys {
   min-width: 6.5rem;
   padding: 2px 8px;
-  border-radius: 2px;
+  border-radius: var(--radius-kh-8);
   font-size: 12px;
   font-weight: 700;
   text-align: center;
@@ -202,7 +202,7 @@ const json = (v: unknown) => JSON.stringify(v, null, 2)
   overflow-x: auto;
   background: var(--color-ink-900);
   color: var(--color-brand-100);
-  border-radius: 2px;
+  border-radius: var(--radius-kh-8);
   font-size: 12px;
   line-height: 1.5;
 }

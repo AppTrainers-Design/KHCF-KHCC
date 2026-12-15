@@ -31,7 +31,7 @@ const lede = {
       </ul>
       <h2 class="mt-8 text-[1.4rem] font-bold">{{ t('credits.type') }}</h2>
       <ul class="rows">
-        <li><span class="font-semibold" dir="ltr">Readex Pro · Reem Kufi</span><span class="text-ink-700" dir="ltr">SIL Open Font License 1.1</span></li>
+        <li><span class="font-semibold" dir="ltr">Cairo</span><span class="text-ink-700" dir="ltr">SIL Open Font License 1.1</span></li>
         <li><span class="font-semibold" dir="ltr">Lucide</span><span class="text-ink-700" dir="ltr">ISC License</span></li>
       </ul>
       <p class="mt-6 max-w-[66ch] text-[15px] leading-7 text-ink-700">{{ t('credits.logo') }}</p>

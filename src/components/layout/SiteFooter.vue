@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { LockKeyhole } from 'lucide-vue-next'
 import { useLocalized } from '@/composables/useLocalized'
 import { useDoor } from '@/composables/useDoor'
 import { KH_FOOTER } from '@/data/site'
@@ -13,7 +14,7 @@ import youtube from '@/assets/home/icons/youtube.svg'
  * administration), the "not the official website" note and the photo credits.
  * `flush` drops the top margin where the page above ends on the footer's colour (the home page).
  */
-defineProps<{ flush?: boolean }>()
+defineProps<{ flush?: boolean; compact?: boolean }>()
 
 const { t, l, tx } = useLocalized()
 const { to } = useDoor()
@@ -23,7 +24,18 @@ const platform = ['guide', 'track', 'privacy', 'credits', 'app', 'agent', 'partn
 </script>
 
 <template>
-  <footer class="kh site-footer" :class="{ flush }">
+  <footer v-if="compact" class="kh checkout-footer">
+    <div class="kh-main-container">
+      <RouterLink :to="to('privacy')">
+        <LockKeyhole :size="20" aria-hidden="true" />{{ l('خصوصية بيانات المتبرعين', 'Donor data privacy') }}
+      </RouterLink>
+      <nav :aria-label="l('روابط الموقع', 'Site links')">
+        <RouterLink :to="to('faq')">{{ l('الأسئلة الشائعة', 'Frequently asked questions') }}</RouterLink>
+        <RouterLink :to="to('contact')">{{ l('تواصل معنا', 'Contact us') }}</RouterLink>
+      </nav>
+    </div>
+  </footer>
+  <footer v-else class="kh site-footer" :class="{ flush }">
     <div class="kh-page main">
       <p class="wordmark">
         <span class="mark"><img :src="logo" alt="" width="376" height="72" /></span>
@@ -77,6 +89,11 @@ const platform = ['guide', 'track', 'privacy', 'credits', 'app', 'agent', 'partn
 </template>
 
 <style scoped>
+.checkout-footer { border-block-start: 1px solid var(--color-kh-line); color: var(--color-kh-primary); }
+.checkout-footer > div, .checkout-footer nav, .checkout-footer a { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.checkout-footer > div { min-height: 77px; justify-content: space-between; padding-block: 16px; }
+.checkout-footer a:hover { text-decoration: underline; }
+@media print { .checkout-footer { display: none; } }
 .site-footer {
   margin-top: clamp(56px, 8vw, 96px);
   background: var(--color-kh-footer);
@@ -277,5 +294,13 @@ const platform = ['guide', 'track', 'privacy', 'credits', 'app', 'agent', 'partn
     font-size: var(--text-kh-small);
     line-height: var(--text-kh-small--line-height);
   }
+}
+
+@media (48rem <= width < 64rem) {
+  .cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .col { padding-inline-start: 0; }
+  .col::before { display: none; }
+  .legal { flex-direction: row-reverse; justify-content: space-between; }
+  .main { gap: 18px; padding-block: 22px; }
 }
 </style>

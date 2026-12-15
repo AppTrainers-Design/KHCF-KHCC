@@ -2,7 +2,7 @@
 import { useLocalized } from '@/composables/useLocalized'
 import type { Plate } from '@/data/home'
 
-/** The engraved plate at the foot of a block: institution · kind · status. */
+/** Card metadata: institution · kind · status. */
 defineProps<{ plate: Plate }>()
 const { tx, t } = useLocalized()
 </script>
@@ -18,7 +18,6 @@ const { tx, t } = useLocalized()
 </template>
 
 <style scoped>
-/* Always the foot of its block, with a constant gap above the engraved rule. */
 .plate-slot {
   margin-top: auto;
   padding-top: 20px;
@@ -27,7 +26,6 @@ const { tx, t } = useLocalized()
   display: grid;
   grid-template-columns: auto auto 1fr;
   border-top: 1px solid var(--color-stone-400);
-  box-shadow: 0 1px 0 rgb(255 252 244 / 0.9) inset;
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.3;

@@ -95,8 +95,8 @@ function reset() {
 </template>
 
 <style scoped>
-.guide { display: grid; gap: 10px; margin-top: 22px; }
-.top, .filters { display: grid; gap: 10px; }
+.guide { display: grid; gap: 20px; margin-top: 22px; }
+.top, .filters { display: grid; gap: 20px; }
 .panel { padding: clamp(18px, 3vw, 32px); min-width: 0; }
 .credentials dt { font-weight: 700; }
 .credentials dd { margin-bottom: 8px; }
@@ -104,9 +104,11 @@ function reset() {
 .filters label { display: block; margin-bottom: 5px; font-weight: 600; }
 .table { overflow-x: auto; margin-top: 8px; }
 table { width: 100%; border-collapse: collapse; font-size: 15px; }
+thead { background: var(--color-kh-fog); color: var(--color-kh-primary); }
+tbody tr:hover { background: var(--color-kh-fog); }
 th, td { text-align: start; padding: 8px; border-bottom: 1px solid var(--color-stone-400); }
 .confirm { margin: auto; padding: 24px; color: var(--color-ink-900); max-width: calc(100vw - 24px); }
-.confirm::backdrop { background: rgb(5 31 47 / 0.5); }
+.confirm::backdrop { background: rgb(16 45 83 / 0.5); }
 @container flow (width >= 48rem) {
   .top { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
   .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 41rem; }

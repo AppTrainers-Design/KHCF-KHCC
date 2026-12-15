@@ -217,7 +217,8 @@ textarea.field {
   margin-top: 16px;
   padding: 12px 18px;
   background: var(--color-stone-50);
-  box-shadow: inset 0 0 0 1px var(--color-stone-400);
+  border: 1px solid var(--color-kh-line);
+  border-radius: var(--radius-kh-12);
 }
 .ref span {
   font-size: 13px;

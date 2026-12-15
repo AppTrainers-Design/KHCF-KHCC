@@ -5,6 +5,8 @@
  * `to` is the Figma prototype destination (a frame id, resolved through FRAME_PATH) or a site path.
  */
 
+import { PORTAL_VIEWS, portalPath } from './khPortal'
+
 /** [Arabic, English] */
 export type T = readonly [string, string]
 export type Tone = 'sky' | 'mint' | 'lilac' | 'peach'
@@ -27,6 +29,8 @@ interface Base {
   icon: string
   /** [secondary text link, primary button] */
   acts: [Act, Act]
+  /** Frames 21, 22 and 105 have no breadcrumb row. */
+  noCrumbs?: boolean
 }
 export interface KhListPage extends Base {
   kind: 'list' | 'form'
@@ -46,10 +50,20 @@ export interface KhStatePage extends Base {
   tone: Tone
   rows: Row[]
   note?: T
+  /** A blue line under the title (105: the campaign's name). */
+  accent?: T
 }
-export type KhPage = KhListPage | KhGridPage | KhStatePage
+/** 21–22 · Treatment / …: a checklist card with its two actions, then the ways on. */
+export interface KhCheckPage extends Base {
+  kind: 'check'
+  items: { i: string; label: T; text: T }[]
+  divided?: boolean
+  choices?: { i: string; t: T; to: string }[]
+  after?: Act
+}
+export type KhPage = KhListPage | KhGridPage | KhStatePage | KhCheckPage
 
-/** Where each Figma frame lives on the site. Portal screens all open the portal for now. */
+/** Where each Figma frame lives on the site. */
 export const FRAME_PATH: Record<string, string> = {
   '50:2': '',
   '51:226': 'khcf',
@@ -57,22 +71,19 @@ export const FRAME_PATH: Record<string, string> = {
   '51:789': 'khcc/patients',
   '51:1286': 'khcc/international',
   '51:1520': 'khcc/doctors',
-  '51:1696': 'khcc/doctors',
+  '51:1696': 'khcc/doctors/layla-al-khatib',
   '51:1888': 'khcc/services',
   '51:2077': 'khcc/services/breast',
   '51:2343': 'donate',
   '51:2662': 'c/children',
-  '51:2868': 'donate',
-  '51:3032': 'donate',
-  '51:3174': 'donate',
+  '51:2868': 'donate?step=details&campaign=children&amount=50',
+  '51:3032': 'donate/review',
+  '51:3174': 'donate/confirmation',
   '51:3295': 'cci',
   '51:3512': 'khcc/research',
   '51:3769': 'khcc/academy',
   '52:1195': 'jbcp',
   '52:1400': 'get-involved/siwar',
-  '51:1058': 'khcc/patients/portal',
-  '65:1511': 'khcc/patients/portal',
-  '65:1575': 'khcc/patients/portal',
   '65:1505': 'khcc/patients/treatment-in-jordan',
   '65:1506': 'khcc/patients/documents',
   '65:1535': 'about',
@@ -138,6 +149,41 @@ const DETAILS: T = L('عرض التفاصيل', 'View details')
 const CHOOSE: T = L('اختيار وجهة التبرّع', 'Choose this cause')
 
 export const KH_PAGES: KhPage[] = [
+  {
+    id: '65:1505', n: 21, path: 'khcc/patients/treatment-in-jordan', kind: 'check', noCrumbs: true,
+    crumbs: [a('خدمات المرضى', 'Patient services', '51:789')],
+    title: L('العلاج داخل الأردن', 'Treatment in Jordan'), lede: L('يمكنك مراجعة البيانات قبل إرسال الطلب.', 'You can review your details before you send the request.'), icon: 'Hospital',
+    items: [
+      { i: 'ClipboardCheck', label: L('قبل الإرسال', 'Before you send'), text: L('تأكّد من بيانات التواصل والمرفقات.', 'Check your contact details and attachments.') },
+      { i: 'ClipboardList', label: L('بعد الإرسال', 'After you send'), text: L('احتفظ برقم الطلب لمتابعة حالته.', 'Keep the request number to follow its status.') },
+    ],
+    // The design gives these three no prototype link: they open the portal's local request, its request list and the first choice.
+    after: a('تغيير مكان الإقامة', 'Change where you live', '51:1058'),
+    acts: [a('متابعة طلب سابق', 'Follow an earlier request', '65:1514'), a('بدء الطلب المحلي', 'Start the local request', '65:1574')],
+  },
+  {
+    id: '65:1506', n: 22, path: 'khcc/patients/documents', kind: 'check', noCrumbs: true, divided: true,
+    crumbs: [a('خدمات المرضى', 'Patient services', '51:789')],
+    title: L('قبل تقديم الطلب', 'Before you apply'), lede: L('قائمة إرشادية للتجهيز. قد تختلف المتطلبات حسب الحالة.', 'A checklist to help you prepare. Requirements can differ from case to case.'), icon: 'FileText',
+    items: [
+      { i: 'IdCard', label: L('إثبات الهوية', 'Proof of identity'), text: L('هوية المريض أو جواز السفر', 'The patient’s ID card or passport') },
+      { i: 'Files', label: L('الملف الطبي', 'Medical file'), text: L('التقارير ونتائج الفحوصات المتوفرة', 'Any reports and test results you have') },
+      { i: 'Mail', label: L('التواصل', 'Contact'), text: L('رقم هاتف وبريد إلكتروني', 'A phone number and an email address') },
+    ],
+    choices: [
+      { i: 'MapPin', t: L('التقديم المحلي', 'Apply from Jordan'), to: '65:1505' },
+      { i: 'Globe', t: L('المرضى الدوليون', 'International patients'), to: '51:1286' },
+    ],
+    acts: [contactUs, a('بدء طلب علاج', 'Start a treatment request', '51:1058')],
+  },
+  {
+    id: '110:9347', n: 105, path: 'jbcp/register/confirmed', kind: 'state', tone: 'mint', noCrumbs: true,
+    crumbs: [JBCP_CRUMB],
+    title: L('تمّ التسجيل التجريبي', 'Demo registration complete'), accent: L('حملة فكّري بالوردي', 'Think Pink campaign'),
+    lede: L('هذه معاينة فقط. لم تُرسل بياناتك إلى فريق البرنامج.', 'This is a preview only. Your details were not sent to the program team.'), icon: 'Check',
+    rows: [],
+    acts: [a('تواصل مع الفريق', 'Contact the team', CONTACT), a('العودة إلى البرنامج', 'Back to the program', '52:1195')],
+  },
   {
     id: '65:1512', n: 28, path: 'khcc/patients/first-visit', kind: 'list',
     crumbs: [a('خدمات المرضى', 'Patient services', '51:789')],
@@ -210,7 +256,7 @@ export const KH_PAGES: KhPage[] = [
       link('Clock', 'mint', '65:1520', L('محاكاة تعذّر الدفع', 'Simulate a failed payment'), L('تجربة إعادة المحاولة.', 'Try the retry path.')),
     ],
     note: L('يمكنك إلغاء العملية والعودة إلى المراجعة دون فقدان اختياراتك.', 'You can cancel and go back to the review without losing your choices.'),
-    acts: [a('إلغاء الدفع', 'Cancel payment', '65:1521'), a('محاكاة نجاح الدفع', 'Simulate a successful payment', '65:1522')],
+    acts: [a('إلغاء الدفع', 'Cancel payment', '65:1521'), a('محاكاة نجاح الدفع', 'Simulate a successful payment', '51:3174')],
   },
   {
     id: '65:1520', n: 36, path: 'donate/payment-failed', kind: 'state', tone: 'peach',
@@ -789,6 +835,13 @@ export const KH_PAGES: KhPage[] = [
 ]
 
 for (const p of KH_PAGES) FRAME_PATH[p.id] = p.path
+// the patient portal's own screens (khcc/patients/portal/…)
+for (const [view, frame] of Object.entries(PORTAL_VIEWS)) FRAME_PATH[frame] = portalPath(view)
+/* account screens 112–117 */
+Object.assign(FRAME_PATH, {
+  '197:10157': 'account', '197:10158': 'account/info', '197:10159': 'account/donations',
+  '197:10160': 'account/care', '197:10161': 'account/volunteer', '197:10162': 'account/settings',
+})
 
 const BY_PATH = new Map(KH_PAGES.map((p) => [p.path, p]))
 

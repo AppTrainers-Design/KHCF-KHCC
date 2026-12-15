@@ -12,6 +12,8 @@ import { promoteScheduledPages } from '@/services/content'
 const { app } = useDoor()
 const route = useRoute()
 const admin = computed(() => route.name === 'admin')
+const compactFooter = computed(() => route.name === 'gift-preview' || route.name === 'pay' || route.name === 'receipt' ||
+  (route.name === 'donate' && ['step', 'amount', 'freq', 'purpose', 'campaign', 'edit'].some((key) => key in route.query)))
 let scheduleTimer: number | undefined
 onMounted(() => {
   promoteScheduledPages()
@@ -28,11 +30,11 @@ function skipToContent() {
 <template>
   <button type="button" class="skip-link" @click="skipToContent">{{ $t('a11y.skip') }}</button>
   <DemoRibbon v-if="!admin" />
-  <SiteHeader v-if="!app && !admin" />
+  <SiteHeader v-if="!app && !admin && !route.meta.portal" />
   <main id="main" tabindex="-1" class="outline-none">
     <RouterView />
   </main>
-  <SiteFooter v-if="!app && !admin" :flush="route.name === 'home'" />
+  <SiteFooter v-if="!app && !admin && !route.meta.portal" :flush="route.name === 'home'" :compact="compactFooter" />
   <ApiLogDrawer />
   <ToastRegion />
 </template>
@@ -46,7 +48,7 @@ function skipToContent() {
   top: -60px;
   z-index: 60;
   padding: 10px 16px;
-  border-radius: 2px;
+  border-radius: var(--radius-kh-8);
   background: var(--color-sun-400);
   color: var(--color-ink-900);
   font-weight: 700;

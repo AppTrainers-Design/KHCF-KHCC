@@ -118,7 +118,7 @@ const images: Record<ServiceId, string> = { clinic, physician, visit, detection,
 }
 
 /* Tablets up: KHCF • Content card. */
-@media (width >= 40rem) {
+@media (width >= 64rem) {
   .list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -176,5 +176,23 @@ const images: Record<ServiceId, string> = { clinic, physician, visit, detection,
     font-size: var(--text-kh-emphasis);
     line-height: var(--text-kh-emphasis--line-height);
   }
+}
+
+@media (48rem <= width < 64rem) {
+  .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { padding: 8px; }
+  .media { width: 88px; height: 80px; }
+}
+
+.card-title { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  .list:not(:focus-within) li { animation: service-wave .46s .6s ease-out backwards; }
+  .list li:nth-child(2) { animation-delay: .68s; }
+  .list li:nth-child(3) { animation-delay: .76s; }
+  .list li:nth-child(4) { animation-delay: .84s; }
+  .list li:nth-child(5) { animation-delay: .92s; }
+}
+@keyframes service-wave {
+  from { opacity: .35; transform: translateY(12px); }
 }
 </style>

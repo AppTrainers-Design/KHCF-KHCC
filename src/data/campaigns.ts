@@ -57,10 +57,10 @@ export const campaignList: Campaign[] = [
   {
     slug: 'children',
     tone: 'gold',
-    title: { ar: 'لأطفالنا', en: 'For our children' },
+    title: { ar: 'العودة إلى المدرسة', en: 'Back to school' },
     lede: {
-      ar: 'تبرعك يغطي علاج الأطفال المصابين بالسرطان، ومتابعتهم بعد انتهاء العلاج.',
-      en: 'Your gift covers treatment for children with cancer, and their follow-up after treatment ends.',
+      ar: 'ساعد الأطفال الذين يتابعون علاجهم على العودة إلى صفوفهم مع زملائهم، من خلال توفير الحقائب والقرطاسية ومستلزمات الدراسة.',
+      en: 'Help children receiving treatment return to class with their friends by providing school bags, stationery and study supplies.',
     },
     story: [
       {
@@ -78,8 +78,8 @@ export const campaignList: Campaign[] = [
       { amount: 500, text: { ar: 'جزء من خطة علاج طفل', en: 'Part of a child’s treatment plan' } },
     ],
     purpose: 'children',
-    goal: 600000,
-    raised: 412750,
+    goal: 50000,
+    raised: 25000,
     donors: 5180,
     period: { ar: 'سبتمبر الذهبي', en: 'Gold September' },
     plate: ['KHCF', { ar: 'حملة', en: 'Campaign' }, { ar: 'سبتمبر الذهبي', en: 'Gold September' }],

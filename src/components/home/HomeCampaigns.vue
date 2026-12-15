@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useLocalized } from '@/composables/useLocalized'
+import { useLocalized, type L10n } from '@/composables/useLocalized'
 import { useDoor } from '@/composables/useDoor'
 import { campaignCards, type CampaignId } from '@/data/landing'
 import fund from '@/assets/home/campaign-fund.png'
@@ -9,20 +9,29 @@ import arrow from '@/assets/home/icons/arrow.svg'
 import arrow26 from '@/assets/home/icons/arrow-26.svg'
 
 /** Figma 10 · Campaigns / Sample progress. */
+withDefaults(defineProps<{
+  title?: L10n
+  items?: typeof campaignCards.items
+  mainPage?: boolean
+  allLabel?: L10n
+}>(), {
+  title: () => campaignCards.title,
+  items: () => campaignCards.items,
+})
 const { tx, pct } = useLocalized()
 const { to } = useDoor()
 const images: Record<CampaignId, string> = { fund, gaza, school }
 </script>
 
 <template>
-  <section class="kh-container campaigns" aria-labelledby="home-campaigns">
-    <h2 id="home-campaigns" class="kh-title heading">{{ tx(campaignCards.title) }}</h2>
+  <section class="campaigns" :class="mainPage ? 'kh-main-container' : 'kh-container'" aria-labelledby="home-campaigns">
+    <h2 id="home-campaigns" class="kh-title heading">{{ tx(title) }}</h2>
     <RouterLink :to="to(campaignCards.all.path)" class="all">
-      {{ tx(campaignCards.all.label) }}
+      {{ tx(allLabel ?? campaignCards.all.label) }}
       <img :src="arrow26" alt="" width="26" height="26" class="kh-flip" />
     </RouterLink>
     <ul class="list">
-      <li v-for="item in campaignCards.items" :key="item.id">
+      <li v-for="item in items" :key="item.id">
         <RouterLink :to="to(item.path)" class="card">
           <span class="media">
             <img :src="images[item.id]" alt="" width="276" height="169" loading="lazy" />
@@ -166,6 +175,13 @@ const images: Record<CampaignId, string> = { fund, gaza, school }
     gap: 28px 24px;
     padding: 44px 48px;
   }
+  .campaigns.kh-main-container { padding: 46px var(--kh-main-gutter); }
+  .campaigns.kh-main-container .list { gap: 24px; }
+  .campaigns.kh-main-container .card { min-height: 381px; }
+  .campaigns.kh-main-container .media { position: relative; aspect-ratio: 415 / 202; }
+  .campaigns.kh-main-container .media img { position: absolute; inset: 0; }
+  .campaigns.kh-main-container .details { flex: 1; }
+  .campaigns.kh-main-container .cta-row { margin-block-start: auto; }
   .all {
     font-size: var(--text-kh-action);
     line-height: var(--text-kh-action--line-height);

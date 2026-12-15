@@ -9,7 +9,6 @@ import DoctorSearch from './DoctorSearch.vue'
 import StonePlate from '@/components/stone/StonePlate.vue'
 import PhotoBlock from '@/components/stone/PhotoBlock.vue'
 import CourseLine from '@/components/stone/CourseLine.vue'
-import CitySkyline from '@/components/stone/CitySkyline.vue'
 
 /**
  * The first viewport of both homes: one sky, one set of stone courses, two facades.
@@ -24,8 +23,7 @@ const arrow = () => (isAr.value ? ArrowLeft : ArrowRight)
 </script>
 
 <template>
-  <section class="sky on-sky" :class="`at-${current}`" aria-labelledby="door-title">
-    <CitySkyline />
+  <section class="sky" :class="`at-${current}`" aria-labelledby="door-title">
 
     <div class="container-page hero">
       <!-- ── KHCF: the Foundation ─────────────────────────────────────────── -->
@@ -148,7 +146,7 @@ const arrow = () => (isAr.value ? ArrowLeft : ArrowRight)
   position: relative;
   overflow: hidden;
   padding-top: clamp(20px, 3.2vw, 36px);
-  background: linear-gradient(180deg, var(--color-brand-700) 0%, var(--color-brand-600) 62%);
+  background: var(--color-kh-fog);
 }
 
 .hero {
@@ -206,7 +204,7 @@ const arrow = () => (isAr.value ? ArrowLeft : ArrowRight)
   grid-column: 1 / -1;
 }
 
-/* ── The carved plaque ── */
+/* Institution heading */
 .plaque {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -225,10 +223,6 @@ const arrow = () => (isAr.value ? ArrowLeft : ArrowRight)
   line-height: 1.05;
   padding-inline-end: clamp(20px, 3vw, 40px);
   border-inline-end: 1px solid var(--color-stone-400);
-  box-shadow: 1px 0 0 rgb(255 252 244 / 0.9);
-}
-.word:dir(rtl) {
-  box-shadow: -1px 0 0 rgb(255 252 244 / 0.9);
 }
 .word:dir(ltr) {
   letter-spacing: -0.02em;

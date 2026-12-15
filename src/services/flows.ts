@@ -55,6 +55,17 @@ export function useFlows() {
     return tx
   }
 
+  function saveDonationDraft(input: NewTx & { type: 'donation'; channel: 'web' }, ref?: string) {
+    return withCheckout(async () => {
+      if (!ref) return start(input)
+      const tx = current(ref)
+      if (tx.channel !== 'web' || tx.type !== 'donation' || tx.status !== 'initiated' || tx.payMethod) {
+        throw new ServiceError('PAYMENT_STATE', 'This donation can no longer be edited.')
+      }
+      return advance(ref, 'initiated', { ar: 'عُدّلت بيانات التبرّع', en: 'Donation details updated' }, 'web', input)
+    })
+  }
+
   /** Opens the chosen payment channel for a transaction. */
   const pay = (ref: string, method: PayMethod) => withCheckout(async () => {
     const tx = current(ref)
@@ -212,5 +223,5 @@ export function useFlows() {
     return advance(ref, 'confirmed', { ar: 'أُوقف التبرع الشهري', en: 'Monthly giving stopped' }, 'HyperPay', { recurringStoppedAt: stoppedAt })
   })
 
-  return { start, pay, gatewayResult, bankConfirmed, reconcilePayment, reverseDonation, confirmAssisted, sendPaymentLink, retrySettlement, resendReceipt, stopRecurring }
+  return { start, saveDonationDraft, pay, gatewayResult, bankConfirmed, reconcilePayment, reverseDonation, confirmAssisted, sendPaymentLink, retrySettlement, resendReceipt, stopRecurring }
 }

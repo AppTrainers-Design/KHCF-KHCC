@@ -81,7 +81,7 @@ export const KH_FOOTER: FooterColumn[] = [
     path: 'khcc/patients',
     links: [
       { label: { ar: 'بوابة المرضى', en: 'Patient portal' }, path: 'khcc/patients/portal' },
-      { label: { ar: 'المواعيد', en: 'Appointments' }, path: 'khcc/patients/portal' },
+      { label: { ar: 'المواعيد', en: 'Appointments' }, path: 'khcc/patients/portal/appointments' },
       { label: { ar: 'دليل الأطباء', en: 'Find a doctor' }, path: 'khcc/doctors' },
     ],
   },

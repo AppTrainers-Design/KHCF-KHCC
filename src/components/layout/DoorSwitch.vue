@@ -3,7 +3,7 @@ import { useLocalized } from '@/composables/useLocalized'
 import { useDoor } from '@/composables/useDoor'
 import { HOME_PATH, DOMAINS, type Door } from '@/data/site'
 
-/** The two doors of the platform. The current one is cut from the same limestone as the page. */
+/** Institution switcher */
 const { t } = useLocalized()
 const { door, to } = useDoor()
 const doors: Door[] = ['khcf', 'khcc']
@@ -30,16 +30,15 @@ const doors: Door[] = ['khcf', 'khcc']
   display: inline-flex;
   padding: 3px;
   gap: 3px;
-  border-radius: 3px;
-  background: rgb(3 40 60 / 0.35);
-  box-shadow: inset 0 1px 3px rgb(2 22 34 / 0.45);
+  background: var(--color-kh-footer);
+  border-radius: var(--radius-kh-10);
 }
 .door {
   display: inline-grid;
   place-items: center;
   min-height: 38px;
   padding: 0 14px;
-  border-radius: 2px;
+  border-radius: var(--radius-kh-8);
   font-weight: 700;
   font-size: 14.5px;
   color: #fff;
@@ -51,7 +50,7 @@ const doors: Door[] = ['khcf', 'khcc']
 .door.on {
   background: var(--color-stone-100);
   color: var(--color-ink-900);
-  box-shadow: inset 0 1px 0 rgb(255 252 244 / 0.9), 0 1px 0 rgb(2 22 34 / 0.3);
+  box-shadow: var(--shadow-kh-lift);
 }
 .door:focus-visible {
   outline-color: var(--color-sun-400);

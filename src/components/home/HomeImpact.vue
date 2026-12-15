@@ -6,12 +6,13 @@ import funded from '@/assets/home/icons/funded-care.svg'
 import support from '@/assets/home/icons/support-care.svg'
 
 /** Figma 07 · Impact / 2024: three figures on the impact blue. */
+defineProps<{ mainPage?: boolean }>()
 const { tx } = useLocalized()
 const icons: Record<ImpactId, string> = { inpatient, funded, support }
 </script>
 
 <template>
-  <section class="impact" aria-labelledby="home-impact">
+  <section class="impact" :class="{ 'main-impact': mainPage }" aria-labelledby="home-impact">
     <div class="kh-container inner">
       <h2 id="home-impact" class="title">{{ tx(impact.title) }}</h2>
       <ul class="metrics">
@@ -120,5 +121,8 @@ const icons: Record<ImpactId, string> = { inpatient, funded, support }
     font-size: var(--text-kh-emphasis);
     line-height: var(--text-kh-emphasis--line-height);
   }
+  .main-impact .title { font-size: 42px; line-height: 61px; }
+  .main-impact .value { font-size: 58px; line-height: 83px; font-weight: 800; }
+  .main-impact .label { font-size: 22px; line-height: 36px; }
 }
 </style>

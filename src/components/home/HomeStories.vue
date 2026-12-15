@@ -165,7 +165,7 @@ function go(step: number) {
 }
 
 /* Desktop: a 1304 × 310 slide, the story beside a 680px photograph (40 × 68 around it). */
-@media (width >= 64rem) {
+@media (width >= 48rem) {
   .stories {
     padding-block: 40px;
   }
@@ -206,5 +206,12 @@ function go(step: number) {
   .stories {
     padding-inline: 68px;
   }
+}
+
+@media (48rem <= width < 64rem) {
+  .preview { padding: 18px; }
+  .story-title { font-size: 1.5rem; line-height: 1.5; }
+  .story-text { font-size: 1rem; line-height: 1.6; }
+  .links { gap: 12px; flex-wrap: wrap; }
 }
 </style>

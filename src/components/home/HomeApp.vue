@@ -118,7 +118,7 @@ const { to } = useDoor()
   object-fit: contain;
 }
 
-@media (width >= 64rem) {
+@media (width >= 48rem) {
   .arc,
   .seam {
     display: block;
@@ -182,5 +182,14 @@ const { to } = useDoor()
   .phone {
     width: 458.8px;
   }
+}
+
+@media (48rem <= width < 64rem) {
+  .inner { padding-inline: 32px; gap: 24px; }
+  .preview { min-width: 0; }
+  .phone { width: 248px; }
+  .seam { height: 18px; }
+  .title { font-size: 1.625rem; line-height: 1.4; }
+  .stores { height: auto; }
 }
 </style>

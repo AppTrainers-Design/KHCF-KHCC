@@ -191,4 +191,10 @@ function search() {
     height: 20px;
   }
 }
+
+@media (48rem <= width < 64rem) {
+  .finder-wrap { padding-inline: 32px; }
+  .fields { flex-direction: row; gap: 10px; }
+  .submit { width: 120px; }
+}
 </style>

@@ -26,11 +26,11 @@ const { message } = useToast()
 .toast {
   max-width: min(92vw, 32rem);
   padding: 12px 18px;
-  border-radius: 2px;
+  border-radius: var(--radius-kh-8);
   background: var(--color-ink-900);
   color: #fff;
   font-weight: 600;
-  box-shadow: 0 8px 24px rgb(11 34 51 / 0.3);
+  box-shadow: 0 8px 24px rgb(16 45 83 / 0.3);
 }
 .toast-enter-active,
 .toast-leave-active {

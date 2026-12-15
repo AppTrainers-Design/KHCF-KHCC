@@ -52,6 +52,6 @@ a {
 }
 a:hover span {
   text-decoration: underline;
-  text-decoration-color: rgb(4 95 135 / 0.35);
+  text-decoration-color: rgb(7 93 187 / 0.35);
 }
 </style>

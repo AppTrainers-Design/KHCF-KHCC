@@ -17,14 +17,14 @@ const { t } = useLocalized()
   align-items: center;
   min-height: 26px;
   padding: 2px 10px;
-  border-radius: 2px;
+  border-radius: 999px;
   font-size: 13.5px;
   font-weight: 700;
   white-space: nowrap;
 }
 .initiated {
-  background: var(--color-stone-200);
-  color: var(--color-stone-800);
+  background: var(--color-kh-sky);
+  color: var(--color-kh-primary);
 }
 .pending {
   background: var(--color-warn-100);

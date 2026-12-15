@@ -11,6 +11,8 @@ import { useTransactions } from '@/stores/useTransactions'
 import { useToast } from '@/stores/useToast'
 import { campaignBySlug } from '@/data/campaigns'
 import logo from '@/assets/brand/khcf-khcc-logo.png'
+import KhBreadcrumbs from '@/components/kh/KhBreadcrumbs.vue'
+import KhCheckoutSteps from '@/components/kh/KhCheckoutSteps.vue'
 import QrCode from '@/components/ui/QrCode.vue'
 
 /**
@@ -19,7 +21,7 @@ import QrCode from '@/components/ui/QrCode.vue'
  */
 const route = useRoute()
 const { t, tx, l, price, date, locale } = useLocalized()
-const { to } = useDoor()
+const { to, app } = useDoor()
 const { byReceipt } = useTransactions()
 const { resendReceipt } = useFlows()
 const { show } = useToast()
@@ -56,7 +58,9 @@ async function resend(channel: 'sms' | 'email' | 'whatsapp') {
 </script>
 
 <template>
-  <section class="container-page wrap">
+  <div :class="{ 'kh kh-main-page checkout-page web-receipt': !app }">
+  <KhBreadcrumbs v-if="!app" class="no-print" :current="{ ar: 'إيصال التبرّع', en: 'Donation receipt' }" />
+  <section :class="app ? 'container-page wrap' : 'kh-main-container wrap'">
     <div v-if="!r" class="stone stone--pale p-8">
       <h1 class="text-[1.35rem] font-bold">{{ l('لا يوجد إيصال بهذا الرقم', 'No receipt with this number') }}</h1>
       <p class="mt-2 text-ink-700">{{ l('الإيصال يصدر من نظام ERP بعد تأكيد الدفع فقط. إن كانت معاملتك معلّقة، تتبّعها برقمها المرجعي.', 'Receipts are issued by the ERP only after payment is confirmed. If your transaction is pending, track it by its reference.') }}</p>
@@ -64,6 +68,11 @@ async function resend(channel: 'sms' | 'email' | 'whatsapp') {
     </div>
 
     <template v-else>
+      <div v-if="!app && r.type === 'donation'" class="no-print receipt-confirmation">
+        <KhCheckoutSteps :step="3" />
+        <h1 class="kh-title">{{ r.anonymous ? l('تمّ تبرّعك بنجاح', 'Your donation was successful') : l(`شكرًا ${payer.split(' ')[0]}، تمّ تبرّعك بنجاح`, `Thank you, ${payer.split(' ')[0]}. Your donation was successful`) }}</h1>
+        <p>{{ l('تجد تفاصيل تبرّعك في الإيصال التجريبي أدناه.', 'Your donation details are in the demo receipt below.') }}</p>
+      </div>
       <div class="tools no-print">
         <button type="button" class="btn btn-ink" @click="printIt"><Printer :size="18" aria-hidden="true" />{{ l('اطبع أو احفظ PDF', 'Print or save as PDF') }}</button>
         <button type="button" class="btn btn-line" :disabled="!!busy || !r.payer.phone" @click="resend('sms')"><Send :size="16" aria-hidden="true" />{{ l('أعد الإرسال برسالة', 'Resend by text') }}</button>
@@ -76,7 +85,7 @@ async function resend(channel: 'sms' | 'email' | 'whatsapp') {
         <header class="rc-head">
           <img :src="logo" :alt="`${t('brand.khcf')} · ${t('brand.khcc')}`" width="376" height="72" class="rc-logo" />
           <div class="text-end">
-            <h1 id="rc-title" class="text-[1.35rem] font-bold">{{ l('إيصال رسمي', 'Official receipt') }}</h1>
+            <component :is="!app && r.type === 'donation' ? 'h2' : 'h1'" id="rc-title" class="text-[1.35rem] font-bold">{{ !app && r.type === 'donation' ? l('إيصال التبرّع', 'Donation receipt') : l('إيصال رسمي', 'Official receipt') }}</component>
             <p class="rc-no" dir="ltr">{{ r.receiptNo }}</p>
           </div>
         </header>
@@ -88,6 +97,7 @@ async function resend(channel: 'sms' | 'email' | 'whatsapp') {
           <div><dt>{{ l('المبلغ', 'Amount') }}</dt><dd class="rc-amount" dir="ltr">{{ price(r.amount) }} JOD</dd></div>
           <div><dt>{{ l('الغرض', 'For') }}</dt><dd>{{ what }}</dd></div>
           <div v-if="r.campaign"><dt>{{ l('الحملة', 'Campaign') }}</dt><dd>{{ campaignBySlug(r.campaign) ? tx(campaignBySlug(r.campaign)!.title) : r.campaign }}</dd></div>
+          <div v-if="!app && r.frequency"><dt>{{ l('التكرار', 'Frequency') }}</dt><dd>{{ r.frequency === 'monthly' ? l('شهريًا', 'Monthly') : l('لمرة واحدة', 'One time') }}</dd></div>
           <div v-if="r.tribute"><dt>{{ r.tribute.kind === 'memory' ? l('ذكرى', 'In memory of') : l('إهداء إلى', 'In honour of') }}</dt><dd>{{ r.tribute.name }}</dd></div>
           <div><dt>{{ l('طريقة الدفع', 'Paid by') }}</dt><dd>{{ r.payMethod ? t(`tx.method.${r.payMethod}`) : '' }}</dd></div>
           <div v-if="r.taxId"><dt>{{ l('الرقم الوطني / الضريبي', 'National ID / tax no.') }}</dt><dd dir="ltr">{{ r.taxId.replace(/\d(?=\d{3})/g, '•') }}</dd></div>
@@ -105,11 +115,16 @@ async function resend(channel: 'sms' | 'email' | 'whatsapp') {
           </p>
         </footer>
       </article>
+      <div v-if="!app && r.type === 'donation'" class="no-print receipt-actions">
+        <button type="button" class="kh-btn kh-btn--primary" @click="printIt">{{ l('معاينة الإيصال', 'Preview receipt') }}</button>
+        <RouterLink :to="to('')" class="kh-btn kh-outline">{{ l('العودة للرئيسية', 'Back to home') }}</RouterLink>
+      </div>
       <p class="no-print mt-4 text-[15px]">
         <RouterLink :to="to(`track?ref=${r.ref}`)" class="link">{{ l('اعرض سجل المعاملة', 'See the transaction history') }}</RouterLink>
       </p>
     </template>
   </section>
+  </div>
 </template>
 
 <style scoped>
@@ -212,4 +227,13 @@ async function resend(channel: 'sms' | 'email' | 'whatsapp') {
   }
   .rc-foot { break-inside: avoid; }
 }
+
+.web-receipt { background: var(--color-kh-fog); }
+.web-receipt .wrap { max-width: 990px; }
+.web-receipt .receipt { max-width: none; border: 1px solid var(--color-kh-line); border-radius: var(--radius-kh-16); box-shadow: var(--shadow-kh-lift); }
+.web-receipt .rc-head, .web-receipt .rc-grid div { border-color: var(--color-kh-line); }
+.receipt-confirmation { text-align: center; margin-bottom: 24px; }
+.receipt-confirmation p { color: var(--color-kh-body); }
+.receipt-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-block: 22px 12px; }
+@media print { .web-receipt, .web-receipt .receipt { background: #fff; box-shadow: none; } }
 </style>

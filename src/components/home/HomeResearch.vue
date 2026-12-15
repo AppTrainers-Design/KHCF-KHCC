@@ -108,7 +108,7 @@ const { to } = useDoor()
   outline-color: #fff;
 }
 
-@media (width >= 64rem) {
+@media (width >= 48rem) {
   .research {
     min-height: 322px;
   }
@@ -151,5 +151,12 @@ const { to } = useDoor()
   .action img {
     inset-inline-end: 18px;
   }
+}
+
+@media (48rem <= width < 64rem) {
+  .research { min-height: 264px; }
+  .copy { width: 55%; padding: 20px 32px; gap: 10px; }
+  .title { font-size: 1.6rem; line-height: 1.5; }
+  .action { width: 100%; }
 }
 </style>

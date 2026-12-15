@@ -125,4 +125,13 @@ const { to } = useDoor()
     line-height: var(--text-kh-action--line-height);
   }
 }
+
+@media (48rem <= width < 64rem) {
+  .section { padding-block: 36px; gap: 18px; }
+  .path { min-height: 152px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .section:not(:focus-within) { animation: paths-in .55s .24s ease-out backwards; }
+}
+@keyframes paths-in { from { opacity: 0; } }
 </style>

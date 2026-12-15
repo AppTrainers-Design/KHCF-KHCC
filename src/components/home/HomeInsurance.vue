@@ -102,7 +102,7 @@ const { to } = useDoor()
     width: min(100%, 496.17px);
   }
 }
-@media (width >= 64rem) {
+@media (width >= 48rem) {
   .inner {
     flex-direction: row;
     align-items: flex-end;
@@ -135,4 +135,14 @@ const { to } = useDoor()
     min-width: 498px;
   }
 }
+
+@media (48rem <= width < 64rem) {
+  .inner { padding-inline: 32px; gap: 8px; }
+  .illustration { min-width: 0; }
+  .coverage { padding-block: 28px; }
+  .choices { flex-direction: column; gap: 10px; }
+  .choice { width: 100%; }
+  .shield { max-width: 310px; }
+}
+.choice { white-space: normal; }
 </style>

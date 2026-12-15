@@ -206,7 +206,7 @@ function submit() {
 
 /* Desktop: a 698px card on 52 × 48 of fog; the photograph covers 770 of the 1440 artboard and
    dissolves before the card. */
-@media (width >= 64rem) {
+@media (width >= 48rem) {
   .donation {
     display: flex;
     min-height: 541px;
@@ -243,5 +243,13 @@ function submit() {
   .label {
     margin-bottom: 16px;
   }
+}
+
+@media (48rem <= width < 64rem) {
+  .donation { min-height: 435px; }
+  .form-area { padding: 24px 32px; }
+  .card { width: 51%; padding: 18px 14px; gap: 12px; }
+  .media { width: 47%; }
+  .label { margin-bottom: 8px; }
 }
 </style>

@@ -1,0 +1,29 @@
+.kh.checkout-page .stone {
+  background: #fff;
+  border: 1px solid var(--color-kh-line);
+  border-radius: var(--radius-kh-16);
+  box-shadow: var(--shadow-kh-lift);
+  color: var(--color-kh-ink);
+}
+.kh.checkout-page .stone::before { display: none; }
+.kh.checkout-page .field {
+  background: #fff;
+  border: 1px solid var(--color-kh-line);
+  border-radius: var(--radius-kh-10);
+  box-shadow: none;
+}
+.kh.checkout-page .btn {
+  border-radius: var(--radius-kh-10);
+  box-shadow: none;
+  text-shadow: none;
+  white-space: normal;
+}
+.kh.checkout-page .btn-ink { background: var(--color-kh-primary); color: #fff; }
+.kh.checkout-page .btn-sun { background: var(--color-kh-donation); color: var(--color-kh-ink); }
+.kh.checkout-page .btn-line { background: #fff; border: 1px solid var(--color-kh-primary); color: var(--color-kh-primary); }
+.kh.checkout-page :is(.carved, .engraved) {
+  text-shadow: none;
+  color: var(--color-kh-ink);
+  font-family: var(--font-kh);
+}
+.kh.checkout-page .font-display { font-family: var(--font-kh); }

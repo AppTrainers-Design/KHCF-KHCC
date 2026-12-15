@@ -10,9 +10,12 @@ import { useServiceError } from '@/composables/useServiceError'
 import { useFlows } from '@/services/flows'
 import { erp } from '@/services/erp'
 import { useEnquiries } from '@/stores/useEnquiries'
-import type { PayMethod } from '@/stores/useTransactions'
+import { useTransactions, type PayMethod } from '@/stores/useTransactions'
 import { campaignBySlug } from '@/data/campaigns'
 import { cases } from '@/data/cases'
+import KhBreadcrumbs from '@/components/kh/KhBreadcrumbs.vue'
+import KhCheckoutSteps from '@/components/kh/KhCheckoutSteps.vue'
+import KhDonationLanding from '@/components/kh/KhDonationLanding.vue'
 import PageHero from '@/components/page/PageHero.vue'
 
 /**
@@ -23,39 +26,55 @@ import PageHero from '@/components/page/PageHero.vue'
 const route = useRoute()
 const router = useRouter()
 const { t, tx, l, num, price } = useLocalized()
-const { to, channel } = useDoor()
-const { start, pay } = useFlows()
+const { to, channel, app } = useDoor()
+const { start, saveDonationDraft, pay } = useFlows()
 const { submit: enquire } = useEnquiries()
 const explain = useServiceError()
 useTitle(() => l('تبرّع', 'Donate'))
 
-const PRESETS = [10, 25, 50, 100, 250]
+const PRESETS = app.value ? [10, 25, 50, 100, 250] : [10, 25, 50, 75, 100, 250]
+const details = computed(() => app.value || Object.keys(route.query).some((key) => ['step', 'amount', 'freq', 'purpose', 'campaign', 'edit'].includes(key)))
 const PURPOSES = ['general', 'zakat', 'sadaqa', 'patients', 'children', 'research', 'tribute', 'case'] as const
 type Purpose = (typeof PURPOSES)[number]
 const MAJOR = 10000
 
-const campaign = ref(campaignBySlug(String(route.query.campaign ?? '')))
-const qAmount = Number(route.query.amount)
-const v = reactive({
-  amount: PRESETS.includes(qAmount) ? qAmount : 25,
-  other: Number.isFinite(qAmount) && qAmount > 0 && !PRESETS.includes(qAmount) ? String(qAmount) : '',
-  useOther: Number.isFinite(qAmount) && qAmount > 0 && !PRESETS.includes(qAmount),
-  frequency: (route.query.freq === 'monthly' ? 'monthly' : 'once') as 'once' | 'monthly',
-  purpose: ((PURPOSES as readonly string[]).includes(String(route.query.purpose)) ? route.query.purpose : 'general') as Purpose,
-  caseCode: '',
-  tributeKind: 'honour' as 'honour' | 'memory',
-  tributeName: '',
-  tributeMessage: '',
-  tributeNotify: '',
-  anonymous: false,
-  name: '',
-  phone: '',
-  email: '',
-  tax: false,
-  taxId: '',
-  method: 'card' as PayMethod,
+const { byRef } = useTransactions()
+const campaign = ref<ReturnType<typeof campaignBySlug>>()
+const editRef = computed(() => !app.value && typeof route.query.edit === 'string' ? route.query.edit : undefined)
+const draft = computed(() => {
+  const previous = editRef.value ? byRef(editRef.value) : undefined
+  return previous?.type === 'donation' && previous.channel === 'web'
+    && previous.status === 'initiated' && !previous.payMethod ? previous : undefined
 })
 
+function initialValues() {
+  const qAmount = Number(route.query.amount ?? draft.value?.amount)
+  const preset = PRESETS.includes(qAmount)
+  const purpose = String(route.query.purpose ?? draft.value?.purpose)
+  return {
+    amount: preset ? qAmount : 25,
+    other: Number.isFinite(qAmount) && qAmount > 0 && !preset ? String(qAmount) : '',
+    useOther: Number.isFinite(qAmount) && qAmount > 0 && !preset,
+    frequency: (route.query.freq === 'monthly' ? 'monthly' : 'once') as 'once' | 'monthly',
+    purpose: ((PURPOSES as readonly string[]).includes(purpose) ? purpose : 'general') as Purpose,
+    caseCode: draft.value?.patientCase ?? '',
+    tributeKind: draft.value?.tribute?.kind ?? ('honour' as 'honour' | 'memory'),
+    tributeName: draft.value?.tribute?.name ?? '',
+    tributeMessage: draft.value?.tribute?.message ?? '',
+    tributeNotify: draft.value?.tribute?.notify ?? '',
+    anonymous: draft.value?.anonymous ?? false,
+    name: draft.value?.payer.name ?? '',
+    surname: '',
+    phone: draft.value?.payer.phone ?? '',
+    email: draft.value?.payer.email ?? '',
+    tax: !!draft.value?.taxId,
+    taxId: draft.value?.taxId ?? '',
+    method: draft.value?.reviewMethod ?? ('card' as PayMethod),
+  }
+}
+const v = reactive(initialValues())
+
+const payerName = computed(() => [v.name.trim(), v.surname.trim()].filter(Boolean).join(' '))
 const amount = computed(() => (v.useOther ? Number(v.other) : v.amount))
 const major = computed(() => amount.value >= MAJOR)
 watch(
@@ -112,6 +131,15 @@ const err = (k: string) => (tried.value ? errors.value[k] : undefined)
 const busy = ref(false)
 const majorRef = ref('')
 const submitError = ref('')
+watch(() => [route.name, route.query] as const, ([name]) => {
+  if (name !== 'donate' && name !== 'app-donate') return
+  Object.assign(v, initialValues())
+  campaign.value = campaignBySlug(String(route.query.campaign ?? draft.value?.campaign ?? ''))
+  tried.value = false
+  majorRef.value = ''
+  submitError.value = ''
+}, { immediate: true })
+
 async function submit() {
   if (busy.value || majorRef.value) return
   submitError.value = ''
@@ -128,7 +156,7 @@ async function submit() {
       majorRef.value = enquire({
         kind: 'contact',
         door: 'khcf',
-        name: v.name.trim() || l('متبرع', 'Donor'),
+        name: payerName.value || l('متبرع', 'Donor'),
         phone: v.phone.trim(),
         email: v.email.trim(),
         topic: l(`تبرع كبير ${num(amount.value)} د.أ`, `Major gift JOD ${num(amount.value)}`),
@@ -136,21 +164,23 @@ async function submit() {
       }).ref
       return
     }
-    const tx = start({
-      type: 'donation',
+    const input = {
+      type: 'donation' as const,
       amount: amount.value,
       channel: channel.value,
       purpose: v.purpose,
       campaign: campaign.value?.slug,
       frequency: v.frequency,
       anonymous: v.anonymous,
-      payer: { name: v.anonymous ? '' : v.name.trim(), phone: v.phone.trim(), email: v.email.trim() },
+      payer: { name: v.anonymous ? '' : payerName.value, phone: v.phone.trim(), email: v.email.trim() },
       taxId: v.tax ? v.taxId.trim() : undefined,
       tribute: v.purpose === 'tribute' ? { kind: v.tributeKind, name: v.tributeName.trim(), message: v.tributeMessage.trim(), notify: v.tributeNotify.trim() } : undefined,
       patientCase: v.purpose === 'case' ? v.caseCode : undefined,
-    })
-    await pay(tx.ref, v.method)
-    await router.push(to(`pay/${tx.ref}`))
+    }
+    const method = v.method === 'efawateercom' || v.method === 'cliq' ? v.method : 'card'
+    const tx = app.value ? start(input) : await saveDonationDraft({ ...input, channel: 'web', reviewMethod: method }, editRef.value)
+    if (app.value) await pay(tx.ref, method)
+    await router.push(to(`pay/${tx.ref}${app.value ? '' : '?review=1'}`))
   } catch (e) {
     submitError.value = explain(e)
   } finally {
@@ -171,14 +201,19 @@ const lede = {
 </script>
 
 <template>
-  <PageHero :title="title" :lede="lede" />
+  <div v-if="!details" class="kh kh-main-page"><KhDonationLanding /></div>
+  <div v-else :class="{ 'kh kh-main-page checkout-page': !app }">
+  <PageHero v-if="app" :title="title" :lede="lede" />
+  <KhBreadcrumbs v-else :current="{ ar: 'بيانات التبرّع', en: 'Donation details' }" :parents="[{ label: { ar: 'التبرّع والدعم', en: 'Donate and support' }, path: 'donate' }]" />
 
-  <section class="container-page body">
+  <section :class="app ? 'container-page body' : 'kh-main-container body checkout-body'">
+    <KhCheckoutSteps v-if="!app" :step="1" />
+    <h1 v-if="!app" class="kh-title checkout-heading">{{ l('بيانات التبرّع', 'Donation details') }}</h1>
     <form id="donate-form" class="courses" novalidate @submit.prevent="submit">
       <div class="main">
         <!-- Amount -->
         <fieldset class="stone stone--sun part">
-          <legend class="part-title">{{ l('المبلغ', 'Amount') }}</legend>
+          <legend class="part-title">{{ app ? l('المبلغ', 'Amount') : l('اختر المبلغ بالدينار الأردني', 'Choose the amount in Jordanian dinars') }}</legend>
           <div class="seg" role="radiogroup" :aria-label="t('donate.frequency')">
             <label :class="{ on: v.frequency === 'once' }"><input v-model="v.frequency" type="radio" name="freq" value="once" class="visually-hidden" />{{ t('donate.once') }}</label>
             <label :class="{ on: v.frequency === 'monthly' }"><input v-model="v.frequency" type="radio" name="freq" value="monthly" class="visually-hidden" />{{ t('donate.monthly') }}</label>
@@ -271,16 +306,21 @@ const lede = {
 
         <!-- Donor -->
         <fieldset class="stone stone--alt part">
-          <legend class="part-title">{{ l('بياناتك', 'Your details') }}</legend>
+          <legend class="part-title">{{ app ? l('بياناتك', 'Your details') : l('بيانات المتبرّع', 'Donor details') }}</legend>
+          <p v-if="!app" class="hint donor-note">{{ l('نستخدم بريدك الإلكتروني لإرسال إيصال التبرّع.', 'We use your email address to send your donation receipt.') }}</p>
           <label class="check">
             <input v-model="v.anonymous" type="checkbox" />
             <span>{{ l('تبرّع دون اسم. يظهر الإيصال باسم «فاعل خير».', 'Give anonymously. The receipt reads “Anonymous donor”.') }}</span>
           </label>
           <div class="grid-2 mt-4">
             <div v-if="!v.anonymous">
-              <label for="d-name" class="lbl">{{ t('form.name') }}</label>
+              <label for="d-name" class="lbl">{{ app ? t('form.name') : l('الاسم الأول', 'First name') }}</label>
               <input id="d-name" v-model="v.name" class="field" autocomplete="name" :aria-invalid="!!err('name')" :aria-describedby="err('name') ? 'e-name' : undefined" />
               <p v-if="err('name')" id="e-name" class="err">{{ err('name') }}</p>
+            </div>
+            <div v-if="!app && !v.anonymous">
+              <label for="d-surname" class="lbl">{{ l('اسم العائلة', 'Last name') }}</label>
+              <input id="d-surname" v-model="v.surname" class="field" autocomplete="family-name" />
             </div>
             <div>
               <label for="d-phone" class="lbl">{{ t('form.phone') }} <span v-if="v.anonymous && !major && v.frequency !== 'monthly'" class="opt">{{ t('form.optional') }}</span></label>
@@ -328,7 +368,7 @@ const lede = {
       <!-- Summary -->
       <aside class="aside">
         <div class="stone stone--pale summary">
-          <h2 class="text-[1.35rem] font-bold">{{ l('ملخص التبرع', 'Your gift') }}</h2>
+          <h2 class="text-[1.35rem] font-bold">{{ app ? l('ملخص التبرع', 'Your gift') : l('ملخص التبرّع', 'Donation summary') }}</h2>
           <p class="total">
             <strong class="font-display">{{ amount >= 1 ? price(amount) : '—' }}</strong>
             <span>{{ t('donate.currency') }}<template v-if="v.frequency === 'monthly'"> {{ l('شهرياً', 'monthly') }}</template></span>
@@ -340,8 +380,10 @@ const lede = {
           </dl>
           <button type="submit" class="btn btn-sun w-full" :disabled="busy || !!majorRef">
             <HeartHandshake :size="18" aria-hidden="true" />
-            {{ busy ? l('جارٍ التحويل…', 'Taking you there…') : major ? l('اطلب التواصل', 'Request a call') : v.method === 'card' ? l('تابع إلى بوابة الدفع', 'Continue to the gateway') : l('أصدر رقم الدفع', 'Get the payment reference') }}
+            {{ busy ? l('جارٍ التحويل…', 'Taking you there…') : major ? l('اطلب التواصل', 'Request a call') : !app ? l('المتابعة للمراجعة والدفع', 'Continue to review and payment') : v.method === 'card' ? l('تابع إلى بوابة الدفع', 'Continue to the gateway') : l('أصدر رقم الدفع', 'Get the payment reference') }}
           </button>
+          <RouterLink v-if="!app && campaign" :to="to('campaigns')" class="link checkout-change">{{ l('تغيير الحملة', 'Change campaign') }}</RouterLink>
+          <p v-if="!app" class="hint">{{ l('لن يتم خصم أي مبلغ في هذه الخطوة. ستراجع التفاصيل قبل الدفع.', 'Nothing is charged at this step. You’ll review the details before paying.') }}</p>
           <p v-if="submitError" role="alert" class="err">{{ submitError }}</p>
           <ol class="after">
             <li>{{ l('تدفع عبر القناة التي اخترتها.', 'You pay through the channel you chose.') }}</li>
@@ -352,6 +394,7 @@ const lede = {
       </aside>
     </form>
   </section>
+  </div>
 </template>
 
 <style scoped>
@@ -428,12 +471,15 @@ const lede = {
 }
 .seg {
   display: inline-flex;
-  padding: 3px;
+  max-width: 100%;
+  gap: 8px;
   margin-bottom: 14px;
-  background: var(--color-stone-200);
-  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--color-stone-800) 20%, transparent);
 }
 .seg label {
+  border: 1px solid var(--color-kh-line);
+  border-radius: var(--radius-kh-10);
+  background: white;
+  text-align: center;
   display: inline-flex;
   align-items: center;
   min-height: 40px;
@@ -443,9 +489,9 @@ const lede = {
   color: var(--color-ink-700);
 }
 .seg label.on {
-  background: var(--color-stone-50);
+  background: var(--color-kh-sky);
+  border-color: var(--color-kh-primary);
   color: var(--color-ink-900);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-stone-800) 25%, transparent);
 }
 .seg label:has(:focus-visible),
 .amt:has(:focus-visible),
@@ -464,19 +510,20 @@ const lede = {
   }
 }
 .amt {
+  border-radius: var(--radius-kh-10);
   display: grid;
   place-items: center;
   min-height: 50px;
-  background: var(--color-stone-50);
+  background: white;
   border: 1px solid var(--color-stone-400);
   font-weight: 700;
   font-size: 16.5px;
   cursor: pointer;
 }
 .amt.on {
-  background: var(--color-ink-900);
-  border-color: var(--color-ink-900);
-  color: #fff;
+  background: var(--color-kh-sky);
+  border-color: var(--color-kh-primary);
+  color: var(--color-kh-ink);
 }
 .campaign {
   display: flex;
@@ -486,8 +533,9 @@ const lede = {
   margin-bottom: 14px;
   padding: 8px 8px 8px 14px;
   padding-inline-start: 14px;
-  background: var(--color-stone-50);
-  box-shadow: inset 0 0 0 1px var(--color-stone-400);
+  background: white;
+  border: 1px solid var(--color-kh-line);
+  border-radius: var(--radius-kh-10);
 }
 .drop {
   display: grid;
@@ -533,8 +581,9 @@ const lede = {
 .zakat-out {
   grid-column: 1 / -1;
   padding: 14px 16px;
-  background: var(--color-stone-50);
-  box-shadow: inset 0 0 0 1px var(--color-stone-400);
+  background: white;
+  border: 1px solid var(--color-kh-line);
+  border-radius: var(--radius-kh-10);
 }
 .check {
   display: flex;
@@ -554,11 +603,12 @@ const lede = {
   gap: 8px;
 }
 .method {
+  border-radius: var(--radius-kh-12);
   display: flex;
   align-items: flex-start;
   gap: 12px;
   padding: 14px 16px;
-  background: var(--color-stone-50);
+  background: white;
   border: 1px solid var(--color-stone-400);
   cursor: pointer;
 }
@@ -569,8 +619,8 @@ const lede = {
   margin-top: 3px;
 }
 .method.on {
-  border-color: var(--color-brand-700);
-  box-shadow: inset 0 0 0 1px var(--color-brand-700);
+  border-color: var(--color-kh-primary);
+  background: var(--color-kh-fog);
 }
 .method.off {
   opacity: 0.55;
@@ -621,4 +671,11 @@ const lede = {
   line-height: 1.7;
   color: var(--color-ink-700);
 }
+
+.checkout-page { background: var(--color-kh-fog); }
+.checkout-body { margin-block-start: 0; padding-block: 28px 46px; }
+.checkout-heading { margin-block-end: 14px; }
+.checkout-change { display: inline-block; padding-block: 8px; }
+.checkout-page .lbl { color: var(--color-kh-ink); }
+.checkout-page .donor-note { margin-block-end: 12px; }
 </style>

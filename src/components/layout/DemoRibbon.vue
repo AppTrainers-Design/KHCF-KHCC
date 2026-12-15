@@ -69,7 +69,7 @@ const { log } = useApiLog()
 }
 .chip {
   padding: 1px 8px;
-  border-radius: 2px;
+  border-radius: var(--radius-kh-8);
   background: rgb(210 234 244 / 0.14);
   color: #fff;
   font-weight: 600;
@@ -91,7 +91,7 @@ const { log } = useApiLog()
 .count {
   min-width: 20px;
   padding: 0 5px;
-  border-radius: 2px;
+  border-radius: var(--radius-kh-8);
   background: var(--color-brand-100);
   color: var(--color-brand-950);
   font-size: 11.5px;

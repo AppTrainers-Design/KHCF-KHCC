@@ -33,6 +33,14 @@
     margin-inline: auto;
     padding-inline: 16px;
   }
+
+  .kh-main-container {
+    --kh-main-gutter: clamp(16px, 4.72vw, 68px);
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: var(--kh-main-gutter);
+  }
   @media (width >= 48rem) {
     .kh-page {
       padding-inline: 32px;
@@ -143,6 +151,13 @@
 }
 
 /* Inner pages built from the Figma template end on white or fog, straight onto the footer. */
-#main:has(> .kh-inner) + .site-footer {
+#main:has(> :is(.kh-inner, .kh-main-page)) + .site-footer {
   margin-top: 0;
 }
+
+.kh-outline { border: 1px solid var(--color-kh-primary); background: #fff; color: var(--color-kh-primary); }
+.kh-outline:hover { background: var(--color-kh-sky); }
+.kh-title-band { background: var(--color-kh-fog); border-block-end: 1px solid var(--color-kh-line); }
+.kh-title-band > div { padding-block: 30px 36px; }
+.kh-title-band h1 { font-size: clamp(30px, 3vw, 38px); font-weight: 800; line-height: 1.38; }
+.kh-title-band p { margin-block-start: 8px; color: var(--color-kh-body); }

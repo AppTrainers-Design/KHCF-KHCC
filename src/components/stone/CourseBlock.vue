@@ -5,7 +5,7 @@ import { useDoor } from '@/composables/useDoor'
 import type { CourseBlock } from '@/data/home'
 import StonePlate from './StonePlate.vue'
 
-/** One limestone block in a course: heading, a line or a list, its action and its engraved plate. */
+/** Content card with its action and source metadata. */
 const props = defineProps<{ block: CourseBlock; alt?: boolean }>()
 const { tx, isAr } = useLocalized()
 const { to } = useDoor()

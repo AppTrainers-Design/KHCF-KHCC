@@ -15,7 +15,7 @@ watchEffect(async () => {
     type: 'svg',
     margin: 0,
     errorCorrectionLevel: 'M',
-    color: { dark: '#0b2233', light: '#00000000' }, // ink-900
+    color: { dark: '#101e38', light: '#00000000' }, // ink-900
   })
 })
 </script>

@@ -68,7 +68,7 @@ const icons: Record<QuickId, string> = { doctor, track: tracking, international:
   background: var(--color-kh-fog);
 }
 
-/* Phones and tablets: the photograph sits on top and dissolves into the fog. */
+/* Phones: the photograph sits on top and dissolves into the fog. */
 .media {
   position: relative;
   height: clamp(257px, 52vw, 420px);
@@ -139,7 +139,7 @@ const icons: Record<QuickId, string> = { doctor, track: tracking, international:
 
 /* Desktop: Web / Hero / Desktop, 1440 × 352. The photograph covers the first 574px of the artboard
    and stops 120px short of the 650px copy column; never narrower than 30% on small laptops. */
-@media (width >= 64rem) {
+@media (width >= 48rem) {
   .hero {
     min-height: 352px;
   }
@@ -348,5 +348,45 @@ const icons: Record<QuickId, string> = { doctor, track: tracking, international:
     font-size: var(--text-kh-small);
     line-height: var(--text-kh-small--line-height);
   }
+}
+
+@media (48rem <= width < 64rem) {
+  .hero, .copy { min-height: 344px; }
+  .media { width: 47%; }
+  .copy { width: 52%; padding-block: 18px 46px; }
+  .h1, .h1:lang(en) { font-size: 2rem; line-height: 1.35; }
+  .actions { width: 100%; flex-wrap: wrap; }
+  .action { flex: 1; min-width: 130px; padding-inline: 10px; }
+  .quick-wrap { margin-top: -32px; }
+  .quick { padding: 24px; }
+  .shortcut { min-height: 52px; }
+}
+
+.action { white-space: normal; }
+@media (width < 48rem) {
+  .action:lang(en) { font-size: 1rem; padding-inline: 6px; }
+}
+
+/* Figma intro, frames 199:15862 through 204:16554. The final state is the static layout. */
+@media (prefers-reduced-motion: no-preference) {
+  .media { animation: reveal-photo .75s ease-out; }
+  .badge, .h1 span, .lede, .actions, .shortcuts li {
+    animation: enter .4s ease-out backwards;
+  }
+  .h1 span { animation-delay: .16s; }
+  .h1 span + span { animation-delay: .32s; }
+  .lede, .actions { animation-delay: .46s; }
+  .shortcuts li { animation-delay: .55s; }
+  .shortcuts li:nth-child(2) { animation-delay: .63s; }
+  .shortcuts li:nth-child(3) { animation-delay: .71s; }
+  .shortcuts li:nth-child(4) { animation-delay: .79s; }
+  .hero:focus-within *, .quick:focus-within li { animation: none; }
+}
+@keyframes reveal-photo {
+  from { clip-path: inset(17% 17% round 140px); opacity: .65; }
+  to { clip-path: inset(0 round 0); opacity: 1; }
+}
+@keyframes enter {
+  from { opacity: 0; transform: translateY(10px); }
 }
 </style>

@@ -2,15 +2,16 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { Copy, HeartHandshake } from 'lucide-vue-next'
+import { ArrowDown, Copy, Share2 } from 'lucide-vue-next'
 import { useLocalized } from '@/composables/useLocalized'
 import { useDoor } from '@/composables/useDoor'
 import { useTitle } from '@/composables/useTitle'
 import { campaignBySlug } from '@/data/campaigns'
 import { useTransactions } from '@/stores/useTransactions'
-import PageHero from '@/components/page/PageHero.vue'
-import RelatedLinks from '@/components/page/RelatedLinks.vue'
-import StonePlate from '@/components/stone/StonePlate.vue'
+import KhBreadcrumbs from '@/components/kh/KhBreadcrumbs.vue'
+import KhFeatureCards from '@/components/kh/KhFeatureCards.vue'
+import KhQuickGift from '@/components/kh/KhQuickGift.vue'
+import school from '@/assets/home/campaign-school.png'
 import QrCode from '@/components/ui/QrCode.vue'
 import ComingSoon from './ComingSoon.vue'
 
@@ -20,7 +21,7 @@ import ComingSoon from './ComingSoon.vue'
  * the receipt.
  */
 const route = useRoute()
-const { t, tx, num, locale, pct: percent } = useLocalized()
+const { t, tx, num, locale, pct: percent, l } = useLocalized()
 const { to } = useDoor()
 const { transactions } = useTransactions()
 
@@ -37,7 +38,18 @@ const qrValue = computed(() =>
   c.value ? `${location.origin}${location.pathname}#/${locale.value}/c/${c.value.slug}?src=qr` : '',
 )
 const pct = computed(() => (c.value ? Math.min(100, Math.round((c.value.raised / c.value.goal) * 100)) : 0))
-const give = computed(() => ({ path: to('donate'), query: c.value ? { campaign: c.value.slug, purpose: c.value.purpose } : {} }))
+const isSchool = computed(() => c.value?.slug === 'children')
+const shareSection = ref<HTMLElement>()
+const shareDetails = ref<HTMLDetailsElement>()
+function previewShare() {
+  if (shareDetails.value) shareDetails.value.open = true
+  shareSection.value?.focus()
+}
+const schoolUses = [
+  { title: { ar: 'حقيبة مدرسية', en: 'School bag' }, caption: { ar: 'تجهيز الأطفال بمستلزمات العودة إلى المدرسة.', en: 'Give children the supplies they need to return to school.' }, icon: 'BookOpen', path: '' },
+  { title: { ar: 'دفاتر وقرطاسية', en: 'Notebooks and stationery' }, caption: { ar: 'توفير الأدوات التي يحتاجها الأطفال في الصف.', en: 'Provide the tools children need in the classroom.' }, icon: 'FileText', path: '' },
+  { title: { ar: 'دعم الأسرة', en: 'Family support' }, caption: { ar: 'المساهمة في تخفيف أعباء بداية العام الدراسي.', en: 'Help ease the costs of the start of the school year.' }, icon: 'Users2', path: '' },
+]
 
 const copied = ref(false)
 async function copy() {
@@ -53,168 +65,70 @@ async function copy() {
 
 <template>
   <ComingSoon v-if="!c" />
-  <template v-else>
-    <PageHero :title="c.title" :lede="c.lede" :tone="c.tone === 'sun' ? undefined : c.tone">
-      <template #side>
-        <div class="stone stone--sun total">
-          <p class="engraved text-[13px] font-bold">{{ tx(c.period) }}</p>
-          <p class="raised">
-            <strong class="font-display">{{ num(c.raised) }}</strong>
-            <span>{{ t('donate.currency') }}</span>
-          </p>
-          <div class="bar" aria-hidden="true"><span :style="{ inlineSize: `${pct}%` }" /></div>
-          <p class="text-[14.5px] text-ink-700">
-            {{ t('campaign.of', { goal: num(c.goal), currency: t('donate.currency'), pct: percent(pct) }) }}
-          </p>
-          <p class="text-[14.5px] text-ink-700">{{ t('campaign.donors', { n: num(c.donors) }) }}</p>
-          <RouterLink :to="give" class="btn btn-sun mt-4">
-            <HeartHandshake :size="18" aria-hidden="true" />
-            {{ t('campaign.give') }}
-          </RouterLink>
-          <p class="mt-2 text-[12.5px] text-ink-700">{{ t('campaign.illustrative') }}</p>
-        </div>
-      </template>
-    </PageHero>
-
-    <section class="container-page body">
-      <div class="courses">
-        <article class="stone stone--pale story">
-          <p v-for="(p, i) in c.story" :key="i" class="text-[16.5px] leading-8 text-ink-700">{{ tx(p) }}</p>
-          <h2 v-if="c.uses.length" class="mt-8 text-[1.45rem] font-bold">{{ t('campaign.uses') }}</h2>
-          <ul v-if="c.uses.length" class="uses">
-            <li v-for="(u, i) in c.uses" :key="i">
-              <span class="amount font-display carved">{{ num(u.amount) }} <small>{{ t('donate.currency') }}</small></span>
-              <span class="font-semibold">{{ tx(u.text) }}</span>
-            </li>
-          </ul>
-          <p v-if="c.uses.length" class="mt-3 text-[13.5px] text-ink-700">{{ t('campaign.usesNote') }}</p>
-          <StonePlate :plate="c.plate" />
-        </article>
-
-        <aside class="aside">
-          <div class="stone stone--alt share">
-            <h2 class="text-[1.15rem] font-bold">{{ t('campaign.share') }}</h2>
-            <p class="mt-1 text-[14.5px] leading-6 text-ink-700">{{ t('campaign.shareText') }}</p>
-            <div class="qr-wrap">
-              <QrCode :value="qrValue" :label="t('campaign.qr', { link: share })" />
-            </div>
-            <p class="link-text" dir="ltr">{{ share }}</p>
-            <button type="button" class="btn btn-line mt-2" @click="copy">
-              <Copy :size="16" aria-hidden="true" />
-              {{ copied ? t('campaign.copied') : t('campaign.copy') }}
-            </button>
-            <p class="visually-hidden" role="status">{{ copied ? t('campaign.copied') : '' }}</p>
+  <div v-else class="kh kh-main-page">
+    <KhBreadcrumbs :current="c.title" :parents="[{ label: { ar: 'التبرّع والدعم', en: 'Donate and support' }, path: 'donate' }, { label: { ar: 'حملات التبرّع', en: 'Donation campaigns' }, path: 'campaigns' }]" />
+    <div class="campaign-band">
+      <div class="kh-main-container campaign-layout">
+        <article class="campaign-story">
+          <img v-if="isSchool" :src="school" alt="" />
+          <div class="story-copy">
+            <p class="kh-tag">{{ isSchool ? l('برامج دعم الأطفال', 'Children’s support programmes') : tx(c.period) }}</p>
+            <h1 class="kh-title">{{ isSchool ? l('حملة العودة إلى المدرسة', 'Back-to-school campaign') : tx(c.title) }}</h1>
+            <p>{{ tx(c.lede) }}</p>
+            <p v-if="!isSchool" v-for="line in c.story" :key="line.ar">{{ tx(line) }}</p>
+            <p class="raised"><strong>{{ num(c.raised) }} {{ t('donate.currency') }}</strong><span>{{ l(`${percent(pct)} من الهدف`, `${percent(pct)} of the goal`) }}</span></p>
+            <progress :value="pct" max="100" :aria-label="l('تقدّم الحملة', 'Campaign progress')" />
+            <p>{{ l(`الهدف ${num(c.goal)} دينار أردني`, `Goal: JOD ${num(c.goal)}`) }}</p>
+            <button class="kh-btn kh-outline" type="button" @click="previewShare"><Share2 :size="18" aria-hidden="true" />{{ l('مشاركة الحملة', 'Share campaign') }}</button>
           </div>
-          <RelatedLinks :paths="['campaigns', 'get-involved/fundraise', 'about']" />
-        </aside>
+        </article>
+        <KhQuickGift :key="c.slug" :campaign="c.slug" />
       </div>
+    </div>
+    <KhFeatureCards v-if="isSchool" :title="{ ar: 'كيف يساهم تبرّعك؟', en: 'What does your donation do?' }" :cards="schoolUses" />
+    <section v-else-if="c.uses.length" class="kh-main-container campaign-uses">
+      <h2 class="kh-title">{{ t('campaign.uses') }}</h2>
+      <ul><li v-for="item in c.uses" :key="item.amount">{{ num(item.amount) }} {{ t('donate.currency') }} · {{ tx(item.text) }}</li></ul>
+      <p>{{ t('campaign.usesNote') }}</p>
     </section>
-  </template>
+    <div class="share-band">
+      <div class="kh-main-container share-banner">
+        <div><h2 class="kh-title">{{ l('شارك الحملة مع من تحب', 'Share this campaign with others') }}</h2><p>{{ l('ساعد في إيصال الحملة إلى المزيد من الداعمين.', 'Help the campaign reach more supporters.') }}</p></div>
+        <button class="kh-btn" type="button" @click="previewShare">{{ l('معاينة المشاركة', 'Preview sharing') }}<ArrowDown :size="18" aria-hidden="true" /></button>
+      </div>
+    </div>
+    <section ref="shareSection" tabindex="-1" class="kh-main-container campaign-share">
+      <details ref="shareDetails">
+        <summary>{{ l('مشاركة الحملة', 'Share campaign') }}</summary>
+        <p>{{ t('campaign.shareText') }}</p>
+        <div class="qr-wrap"><QrCode :value="qrValue" :label="t('campaign.qr', { link: share })" /></div>
+        <p class="link-text" dir="ltr">{{ share }}</p>
+        <button type="button" class="kh-btn kh-outline" @click="copy">
+          <Copy :size="16" aria-hidden="true" />{{ copied ? t('campaign.copied') : t('campaign.copy') }}
+        </button>
+        <p class="visually-hidden" role="status">{{ copied ? t('campaign.copied') : '' }}</p>
+      </details>
+    </section>
+  </div>
 </template>
 
 <style scoped>
-.body {
-  margin-top: clamp(32px, 5vw, 56px);
-}
-.courses {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 10px;
-}
-.story,
-.aside {
-  grid-column: 1 / -1;
-}
-@media (width >= 64rem) {
-  .story {
-    grid-column: span 8;
-  }
-  .aside {
-    grid-column: span 4;
-  }
-}
-.story {
-  display: flex;
-  flex-direction: column;
-  padding: clamp(24px, 3.4vw, 44px) clamp(24px, 3.4vw, 44px) 16px;
-}
-.story > p + p {
-  margin-top: 12px;
-}
-.story > p {
-  max-width: 66ch;
-}
-.aside {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.total {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 24px;
-}
-.raised {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-top: 6px;
-}
-.raised strong {
-  font-size: clamp(2.2rem, 3.6vw, 2.8rem);
-  line-height: 1.1;
-  color: var(--color-ink-900);
-}
-.raised span {
-  font-weight: 700;
-}
-.bar {
-  height: 10px;
-  margin: 10px 0 8px;
-  background: var(--color-stone-300);
-  box-shadow: inset 0 1px 2px rgb(90 66 30 / 0.3);
-}
-.bar span {
-  display: block;
-  height: 100%;
-  background: var(--color-brand-700);
-}
-.uses {
-  margin-top: 12px;
-  border-top: 1px solid var(--color-stone-300);
-}
-.uses li {
-  display: grid;
-  grid-template-columns: 7.5rem 1fr;
-  align-items: baseline;
-  gap: 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--color-stone-300);
-}
-.amount {
-  font-size: 1.7rem;
-  font-weight: 700;
-  line-height: 1;
-}
-.amount small {
-  font-size: 0.55em;
-}
-.share {
-  padding: 22px;
-}
-.qr-wrap {
-  width: 148px;
-  margin-top: 14px;
-  padding: 10px;
-  background: var(--color-stone-50);
-  box-shadow: inset 0 0 0 1px var(--color-stone-400);
-}
-.link-text {
-  margin-top: 10px;
-  font-weight: 600;
-  font-size: 14.5px;
-  word-break: break-all;
-  text-align: start;
-}
+.campaign-band { background: var(--color-kh-fog); }
+.campaign-layout { display: grid; align-items: start; gap: 24px; padding-block: 46px; }
+.campaign-story { min-width: 0; overflow: hidden; background: #fff; border: 1px solid var(--color-kh-line); border-radius: var(--radius-kh-20); box-shadow: var(--shadow-kh-lift); }
+.campaign-story img { width: 100%; height: clamp(200px, 26vw, 374px); object-fit: cover; }
+.story-copy { display: grid; justify-items: start; gap: 12px; padding: clamp(18px, 3vw, 36px); color: var(--color-kh-body); }
+.raised { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 7px; width: 100%; font-size: 19px; }
+.raised strong { font-size: 24px; color: var(--color-kh-primary); }
+progress { width: 100%; height: 12px; accent-color: var(--color-kh-primary); }
+.campaign-share, .campaign-uses { padding-block: 24px; scroll-margin-block-start: 115px; }
+.campaign-share details { padding: 16px; border: 1px solid var(--color-kh-line); border-radius: var(--radius-kh-16); }
+.campaign-share summary { font-weight: 700; cursor: pointer; }
+.qr-wrap { width: 116px; margin-block: 8px; }
+.link-text { overflow-wrap: anywhere; text-align: start; margin-block: 8px; }
+.share-band { background: linear-gradient(120deg,#06488f,#168ed5); color: #fff; }
+.share-banner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; padding-block: 36px; min-height: 158px; }
+.share-banner .kh-title { color: #fff; }
+.share-banner button { color: var(--color-kh-primary); background: #fff; padding-inline: 20px; min-height: 52px; }
+@media (width >= 64rem) { .campaign-layout { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); } }
 </style>

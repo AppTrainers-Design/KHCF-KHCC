@@ -75,7 +75,7 @@ const { to } = useDoor()
   translate: 0 -50%;
 }
 
-@media (width >= 64rem) {
+@media (width >= 48rem) {
   .siwar {
     flex-direction: row;
     align-items: center;
@@ -107,5 +107,10 @@ const { to } = useDoor()
     width: 20px;
     height: 20px;
   }
+}
+
+@media (48rem <= width < 64rem) {
+  .siwar { padding: 36px 32px; gap: 24px; }
+  .media { aspect-ratio: 2; }
 }
 </style>

@@ -6,13 +6,7 @@ import { Ribbon } from 'lucide-vue-next'
 import { useLocalized, type L10n } from '@/composables/useLocalized'
 import { useDoor } from '@/composables/useDoor'
 import { trailOf } from '@/data/pages'
-import CitySkyline from '@/components/stone/CitySkyline.vue'
 
-/**
- * The top of every inner page: the same sky and skyline as the homes, a trail back to the
- * door's home, and the page's name carved into one plaque. A `side` slot sets a second block
- * beside it (an action, a photo, a figure).
- */
 const props = defineProps<{ title: L10n; lede?: L10n; tone?: 'pink' | 'gold'; compact?: boolean }>()
 const { tx, t } = useLocalized()
 const { door, to, app } = useDoor()
@@ -27,8 +21,7 @@ const trail = computed(() => {
 </script>
 
 <template>
-  <section class="sky on-sky" :class="{ 'sky--compact': app || compact }" aria-labelledby="page-title">
-    <CitySkyline />
+  <section class="sky" :class="{ 'sky--compact': app || compact }" aria-labelledby="page-title">
     <div class="container-page hero">
       <nav v-if="!app || here" :aria-label="t('page.trail')" class="trail">
         <ol>
@@ -39,8 +32,8 @@ const trail = computed(() => {
         </ol>
       </nav>
       <div class="courses">
-        <div class="stone plaque" :class="[tone ? `accent-${tone}` : '', slots.side ? 'with-side' : '']">
-          <h1 id="page-title" class="font-display carved title">
+        <div class="plaque" :class="[tone ? `accent-${tone}` : '', slots.side ? 'with-side' : '']">
+          <h1 id="page-title" class="title">
             <Ribbon v-if="tone" :size="34" :stroke-width="2.25" aria-hidden="true" class="ribbon" />
             {{ tx(props.title) }}
           </h1>
@@ -57,81 +50,53 @@ const trail = computed(() => {
 
 <style scoped>
 .sky {
-  position: relative;
-  overflow: hidden;
-  padding-top: clamp(14px, 2.4vw, 26px);
-  background: linear-gradient(180deg, var(--color-brand-700) 0%, var(--color-brand-600) 62%);
+  background: var(--color-kh-fog);
+  color: var(--color-kh-ink);
+  padding-top: 16px;
 }
-.hero {
-  position: relative;
-  padding-bottom: clamp(40px, 6vw, 72px);
-}
+.hero { padding-bottom: clamp(28px, 4vw, 52px); }
 .trail ol {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 0;
-  margin-bottom: 14px;
+  gap: 4px 10px;
+  margin-bottom: 18px;
   font-size: 14px;
-  font-weight: 500;
-  color: rgb(255 255 255 / 0.86);
+  color: var(--color-kh-muted);
 }
-.trail li {
-  display: inline-flex;
-  align-items: center;
-}
+.trail li { display: inline-flex; align-items: center; }
 .trail li + li::before {
-  content: '/';
-  margin-inline: 10px;
-  color: rgb(255 255 255 / 0.5);
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-block-start: 1.5px solid var(--color-kh-muted);
+  border-inline-end: 1.5px solid var(--color-kh-muted);
+  transform: rotate(45deg);
+  margin-inline-end: 12px;
 }
-.trail a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  color: #fff;
-  text-decoration: underline;
-  text-decoration-color: rgb(255 255 255 / 0.4);
-}
-.trail a:hover {
-  text-decoration-color: #fff;
-}
-.trail [aria-current] {
-  color: rgb(255 255 255 / 0.86);
-}
+.trail li:dir(rtl)::before { transform: rotate(-45deg); }
+.trail a { display: inline-flex; align-items: center; min-height: 32px; }
+.trail a:hover { text-decoration: underline; }
+.trail [aria-current] { color: var(--color-kh-primary); font-weight: 700; }
 .courses {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
 }
-.plaque {
-  grid-column: 1 / -1;
-  padding: clamp(24px, 3.4vw, 44px);
-}
-.side {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
+.plaque, .side { min-width: 0; }
+.side { display: grid; gap: 14px; }
 @container flow (width >= 64rem) {
-  .plaque {
-    grid-column: span 9;
-  }
-  .plaque.with-side {
-    grid-column: span 8;
-  }
-  .side {
-    grid-column: span 4;
-  }
+  .courses:has(.with-side) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 }
 .title {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
-  font-size: clamp(2.1rem, 4.4vw, 3.4rem);
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: clamp(1.875rem, 3.2vw, 2.625rem);
+  font-weight: 800;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 .ribbon {
   flex: none;
@@ -153,7 +118,6 @@ const trail = computed(() => {
 .sky--compact { padding-top: 10px; }
 .sky--compact .hero { padding-bottom: 28px; }
 .sky--compact .trail ol { margin-bottom: 9px; }
-.sky--compact .plaque { padding: clamp(20px, 4cqi, 30px); }
-.sky--compact .title { font-size: clamp(1.9rem, 5.8cqi, 2.6rem); }
+.sky--compact .title { font-size: clamp(1.625rem, 5.8cqi, 2.25rem); }
 .sky--compact .lede { margin-top: 9px; font-size: 15.5px; line-height: 1.75; }
 </style>

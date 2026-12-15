@@ -40,7 +40,7 @@ const doors: Door[] = ['khcf', 'khcc']
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 10px;
   padding-top: 14px;
-  color: #fff;
+  color: var(--color-kh-body);
 }
 /* The course itself: unbroken across both doors. */
 .course::before {
@@ -49,7 +49,7 @@ const doors: Door[] = ['khcf', 'khcc']
   inset-inline: 0;
   top: 0;
   height: 2px;
-  background: rgb(244 236 220 / 0.55);
+  background: var(--color-kh-line);
 }
 .end {
   position: relative;
@@ -79,13 +79,12 @@ const doors: Door[] = ['khcf', 'khcc']
   inset-inline: 0;
   top: -16px;
   height: 6px;
-  border-radius: 1px;
-  background: var(--color-stone-100);
-  box-shadow: 0 2px 0 rgb(3 40 60 / 0.35);
+  border-radius: 999px;
+  background: var(--color-kh-primary);
 }
 .here {
   padding: 2px 8px;
-  border-radius: 2px;
+  border-radius: var(--radius-kh-8);
   background: var(--color-stone-100);
   color: var(--color-ink-900);
   font-weight: 700;

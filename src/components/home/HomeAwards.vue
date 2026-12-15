@@ -132,4 +132,9 @@ const { to } = useDoor()
     line-height: var(--text-kh-action--line-height);
   }
 }
+@media (48rem <= width < 64rem) {
+  .inner { gap: 18px; padding-block: 36px; }
+  .card { min-height: 131px; justify-content: center; }
+  .name { font-size: 1.625rem; line-height: 1.4; }
+}
 </style>

@@ -4,15 +4,30 @@ import { i18n, setLocale, type Locale } from '@/i18n'
 import { redirectTarget } from '@/services/platformOps'
 import { publicDoc } from '@/data/publicContent'
 
+const mainPage = () => import('@/pages/KhMainPage.vue')
+
 export const router = createRouter({
   // Hash history: deep links never 404 on GitHub Pages.
   history: createWebHashHistory(),
   // filters rewrite the query in place: keep the reader where they are
-  scrollBehavior: (to, from, saved) => saved ?? (to.path === from.path ? false : { top: 0 }),
+  scrollBehavior: (to, from, saved) => saved ?? (to.hash === '#awards' ? { el: '#awards', top: 80 } : to.path === from.path ? false : { top: 0 }),
   routes: [
     { path: '/', redirect: '/ar' },
     { path: '/:locale(ar|en)', name: 'home', component: () => import('@/pages/HomePage.vue'), meta: { title: 'brand.khcf' } },
-    { path: '/:locale(ar|en)/khcc', name: 'khcc-home', component: () => import('@/pages/KhccHomePage.vue'), meta: { title: 'brand.khcc' } },
+    { path: '/:locale(ar|en)/khcf', name: 'khcf-home', component: () => import('@/pages/FoundationPage.vue'), meta: { title: 'brand.khcf' } },
+    { path: '/:locale(ar|en)/khcc', name: 'khcc-home', component: mainPage, meta: { title: 'brand.khcc', khPath: 'khcc' } },
+    { path: '/:locale(ar|en)/khcc/patients/portal/:view(.*)*', name: 'patient-portal', component: () => import('@/pages/PatientPortalPage.vue'), meta: { portal: true } },
+    { path: '/:locale(ar|en)/khcc/patients', component: mainPage, meta: { khPath: 'khcc/patients' } },
+    { path: '/:locale(ar|en)/khcc/international', component: mainPage, meta: { khPath: 'khcc/international' } },
+    { path: '/:locale(ar|en)/khcc/services', component: mainPage, meta: { khPath: 'khcc/services' } },
+    { path: '/:locale(ar|en)/khcc/services/breast', component: mainPage, meta: { khPath: 'khcc/services/breast' } },
+    { path: '/:locale(ar|en)/khcc/research', component: mainPage, meta: { khPath: 'khcc/research' } },
+    { path: '/:locale(ar|en)/khcc/academy', component: mainPage, meta: { khPath: 'khcc/academy' } },
+    { path: '/:locale(ar|en)/jbcp', component: mainPage, meta: { khPath: 'jbcp' } },
+    { path: '/:locale(ar|en)/get-involved/siwar', component: mainPage, meta: { khPath: 'get-involved/siwar' } },
+    { path: '/:locale(ar|en)/about', name: 'about', component: () => import('@/pages/AboutPage.vue'), meta: { khPath: 'about' } },
+    { path: '/:locale(ar|en)/stories', name: 'stories', component: () => import('@/pages/StoriesPage.vue'), meta: { khPath: 'stories' } },
+    { path: '/:locale(ar|en)/stories/:slug', name: 'story', component: () => import('@/pages/StoryPage.vue'), meta: { khPath: 'stories/story' } },
     { path: '/:locale(ar|en)/c/:slug', name: 'campaign', component: () => import('@/pages/CampaignPage.vue') },
     { path: '/:locale(ar|en)/news', name: 'news', component: () => import('@/pages/NewsPage.vue') },
     { path: '/:locale(ar|en)/news/:id', name: 'news-item', component: () => import('@/pages/NewsArticle.vue') },
@@ -21,13 +36,14 @@ export const router = createRouter({
     { path: '/:locale(ar|en)/khcc/trials', name: 'trials', component: () => import('@/pages/TrialsPage.vue') },
     { path: '/:locale(ar|en)/search', name: 'search', component: () => import('@/pages/SearchPage.vue') },
     { path: '/:locale(ar|en)/credits', name: 'credits', component: () => import('@/pages/CreditsPage.vue') },
+    { path: '/:locale(ar|en)/donate/:stage(review|confirmation)', name: 'gift-preview', component: () => import('@/pages/GiftPreviewPage.vue') },
     { path: '/:locale(ar|en)/donate', name: 'donate', component: () => import('@/pages/DonatePage.vue') },
     { path: '/:locale(ar|en)/cci', name: 'cci', component: () => import('@/pages/CciPage.vue') },
     { path: '/:locale(ar|en)/cci/renew', name: 'cci-renew', component: () => import('@/pages/CciRenewPage.vue') },
     { path: '/:locale(ar|en)/cci/verify/:no', name: 'cci-verify', component: () => import('@/pages/CciCardPage.vue') },
     { path: '/:locale(ar|en)/pay/:ref', name: 'pay', component: () => import('@/pages/PayPage.vue') },
     { path: '/:locale(ar|en)/receipt/:no', name: 'receipt', component: () => import('@/pages/ReceiptPage.vue') },
-    { path: '/:locale(ar|en)/account', name: 'account', component: () => import('@/pages/AccountPage.vue') },
+    { path: '/:locale(ar|en)/account/:tab(info|donations|care|volunteer|settings)?', name: 'account', component: () => import('@/pages/KhAccountPage.vue') },
     { path: '/:locale(ar|en)/account/cci/:no', name: 'account-cci-card', component: () => import('@/pages/CciCardPage.vue') },
     { path: '/:locale(ar|en)/track', name: 'track', component: () => import('@/pages/TrackPage.vue') },
     { path: '/:locale(ar|en)/agent', name: 'agent', component: () => import('@/pages/AgentPage.vue') },
@@ -36,12 +52,18 @@ export const router = createRouter({
     { path: '/:locale(ar|en)/admin/:section?', name: 'admin', component: () => import('@/pages/AdminPage.vue') },
     { path: '/:locale(ar|en)/guide', name: 'guide', component: () => import('@/pages/GuidePage.vue') },
     { path: '/:locale(ar|en)/assistant', name: 'assistant', component: () => import('@/pages/AssistantPage.vue') },
+    ...['start', 'intro', 'login', 'home', 'campaigns', 'gift', 'success', 'care', 'donations', 'profile'].map(screen => ({
+      path: '/:locale(ar|en)/app' + (screen === 'home' ? '' : '/' + screen),
+      name: 'app-' + screen,
+      component: () => import('@/pages/AppScreens.vue'),
+      meta: { app: true, screen },
+    })),
     {
       path: '/:locale(ar|en)/app',
       component: () => import('@/components/layout/AppDemoLayout.vue'),
       meta: { app: true },
       children: [
-        { path: '', name: 'app-home', component: () => import('@/pages/AppHomePage.vue') },
+        { path: 'services', name: 'app-services', component: () => import('@/pages/AppHomePage.vue') },
         { path: 'donate', name: 'app-donate', component: () => import('@/pages/DonatePage.vue') },
         { path: 'cci', name: 'app-cci', component: () => import('@/pages/CciPage.vue') },
         { path: 'cci/renew', name: 'app-cci-renew', component: () => import('@/pages/CciRenewPage.vue') },
@@ -65,7 +87,7 @@ export const router = createRouter({
 router.beforeEach((to) => {
   const locale = ((to.params.locale as string) || 'ar') as Locale
   setLocale(locale)
-  if (to.name === 'page') {
+  if (to.name === 'page' || to.name === 'khcf-home' || to.meta.portal || (to.meta.khPath && to.name !== 'khcc-home')) {
     const path = to.path.replace(/^\/(ar|en)\//, '').replace(/\/$/, '')
     const target = redirectTarget(path)
     if (target !== undefined) return { path: target ? `/${locale}/${target}` : `/${locale}`, query: to.query, hash: to.hash, replace: true }

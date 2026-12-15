@@ -101,23 +101,24 @@ function submit() {
 }
 .seg {
   display: inline-flex;
-  padding: 3px;
-  border-radius: 2px;
-  background: var(--color-stone-200);
-  box-shadow: inset 0 1px 3px rgb(90 66 30 / 0.2);
+  max-width: 100%;
+  gap: 8px;
 }
 .seg label {
+  border: 1px solid var(--color-kh-line);
+  border-radius: var(--radius-kh-10);
+  background: white;
+  text-align: center;
   padding: 6px 12px;
-  border-radius: 2px;
   font-size: 14px;
   font-weight: 600;
   color: var(--color-ink-700);
   cursor: pointer;
 }
 .seg label.on {
-  background: var(--color-stone-50);
+  background: var(--color-kh-sky);
+  border-color: var(--color-kh-primary);
   color: var(--color-ink-900);
-  box-shadow: 0 1px 2px rgb(90 66 30 / 0.25);
 }
 .amounts {
   display: grid;
@@ -125,11 +126,11 @@ function submit() {
   gap: 6px;
 }
 .amt {
+  border-radius: var(--radius-kh-10);
   display: grid;
   place-items: center;
   min-height: 48px;
-  border-radius: 2px;
-  background: var(--color-stone-50);
+  background: white;
   border: 1px solid var(--color-stone-400);
   font-weight: 700;
   font-size: 17px;
@@ -142,12 +143,12 @@ function submit() {
   font-size: 14px;
 }
 .amt:hover {
-  border-color: var(--color-stone-700);
+  border-color: var(--color-kh-primary);
 }
 .amt.on {
-  background: var(--color-ink-900);
-  border-color: var(--color-ink-900);
-  color: #fff;
+  background: var(--color-kh-sky);
+  border-color: var(--color-kh-primary);
+  color: var(--color-kh-ink);
 }
 .seg label:has(:focus-visible),
 .amt:has(:focus-visible) {

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./kh.css";
+@import "./kh-checkout.css";
 
 @layer base {
   html {
@@ -15,7 +16,7 @@
 
   body {
     min-height: 100vh;
-    background: var(--color-stone-50);
+    background: var(--color-paper);
     caret-color: var(--color-brand-700);
   }
 
@@ -89,51 +90,25 @@
     }
   }
 
-  /* ── Amman stone: the material every block is cut from ─────────────────── */
+  /* Shared panels used by forms, directories, the guide and workspaces. */
   .stone {
-    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .29 0 0 0 0 .16 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .02' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .43 0 0 0 0 .24 0 0 0 .15 -.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
     position: relative;
-    background-color: var(--color-stone-100);
-    background-image: var(--grain);
-    border-radius: 2px;
-    box-shadow: var(--shadow-block);
-    color: var(--color-ink-900);
+    background: white;
+    border: 1px solid var(--color-kh-line);
+    border-radius: var(--radius-kh-16);
+    box-shadow: var(--shadow-kh-lift);
+    color: var(--color-kh-ink);
   }
   .stone--alt {
-    background-color: var(--color-stone-200);
+    background: var(--color-kh-fog);
+    box-shadow: none;
   }
   .stone--pale {
-    background-color: var(--color-stone-50);
+    box-shadow: none;
   }
-  .on-sky .stone {
-    box-shadow: var(--shadow-block-sky);
-  }
-  /* The sunlit face: light falls on the top of the blocks where giving or care is acted on,
-     and only there. */
-  .stone--sun {
-    background-image:
-      linear-gradient(180deg, var(--color-sun-400) 0 3px, rgb(249 226 126 / 0.75) 5px, rgb(249 226 126 / 0.3) 12px, rgb(253 245 211 / 0) 40px),
-      var(--grain);
-  }
-
-  /* Lettering cut into the stone: a dark upper wall and a lit lower lip. */
-  .carved {
-    color: var(--color-stone-700);
-    text-shadow: 0 1.5px 0 rgb(255 252 244 / 0.95), 0 -1px 0 rgb(70 48 18 / 0.45);
-  }
-  .engraved {
-    color: var(--color-stone-800);
-    text-shadow: 0 1px 0 rgb(255 252 244 / 0.9);
-  }
-
-  .font-display {
-    font-family: var(--font-display);
-  }
-  /* Reem Kufi's Latin word space is narrow; open it up so English headings read as words. */
-  .font-display:dir(ltr) {
-    word-spacing: 0.16em;
-  }
+  .carved { color: var(--color-kh-ink); }
+  .engraved { color: var(--color-kh-muted); }
+  .font-display { font-family: var(--font-kh); }
 
   /* ── Actions ─────────────────────────────────────────────────────────── */
   .btn {
@@ -143,10 +118,11 @@
     gap: 0.5rem;
     min-height: 46px;
     padding: 0.55rem 1.15rem;
-    border-radius: 2px;
-    font-weight: 600;
-    line-height: 1.2;
-    white-space: nowrap;
+    border-radius: var(--radius-kh-10);
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+    white-space: normal;
     transition:
       background-color 0.18s var(--ease-out),
       box-shadow 0.18s var(--ease-out),
@@ -167,7 +143,7 @@
     color: var(--color-ink-900);
   }
   .btn-sun:hover {
-    background: var(--color-sun-300);
+    background: var(--color-kh-donation-hover);
   }
   .btn-ink {
     background: var(--color-brand-700);
@@ -177,35 +153,33 @@
     background: var(--color-brand-800);
   }
   .btn-line {
-    background: transparent;
-    color: var(--color-ink-900);
-    box-shadow: inset 0 0 0 1.5px var(--color-stone-700);
+    background: white;
+    color: var(--color-kh-primary);
+    border: 1px solid currentColor;
   }
   .btn-line:hover {
-    background: var(--color-ink-900);
+    background: var(--color-kh-primary-hover);
     color: #fff;
   }
 
   .link {
     color: var(--color-brand-700);
-    font-weight: 600;
+    font-weight: 700;
     text-decoration: underline;
-    text-decoration-color: rgb(4 95 135 / 0.35);
+    text-decoration-color: rgb(7 93 187 / 0.35);
   }
   .link:hover {
     text-decoration-color: currentColor;
   }
 
-  /* A channel cut into the stone. */
   .field {
     width: 100%;
     min-height: 46px;
     padding: 0.55rem 0.85rem;
-    border-radius: 2px;
-    background: var(--color-stone-50);
+    border-radius: var(--radius-kh-10);
+    background: var(--color-paper);
     color: var(--color-ink-900);
-    border: 1px solid var(--color-stone-400);
-    box-shadow: inset 0 2px 3px rgb(90 66 30 / 0.16);
+    border: 1px solid var(--color-kh-line);
   }
   .field::placeholder {
     color: var(--color-ink-700);

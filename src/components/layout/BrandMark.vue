@@ -2,10 +2,7 @@
 import { useLocalized } from '@/composables/useLocalized'
 import logo from '@/assets/brand/khcf-khcc-logo.png'
 
-/**
- * The brand plate: the joint KHCF · KHCC logo, set on a limestone tablet so the full-colour
- * mark stays legible on the blue header.
- */
+/** Keep the full-colour logo legible on dark backgrounds. */
 const { t } = useLocalized()
 </script>
 

@@ -108,7 +108,7 @@ export const services = {
       id: 'visit',
       title: { ar: 'المواعيد', en: 'Appointments' },
       text: { ar: 'احجز موعدك بسهولة وفي الوقت المناسب.', en: 'Book your appointment easily, at the right time.' },
-      path: 'khcc/patients/portal',
+      path: 'khcc/patients/portal/appointments',
     },
     {
       id: 'detection',
@@ -165,8 +165,7 @@ export const awards = {
     { name: 'MAGNET', text: { ar: 'اعتماد التميز في التمريض', en: 'Recognition for nursing excellence' } },
     { name: 'AAHRPP', text: { ar: 'اعتماد حماية المشاركين في الأبحاث', en: 'Accreditation for protecting research participants' } },
   ] as { name: string; text: L10n }[],
-  // Figma: 53 · الجوائز والاعتمادات (no demo page yet: the "being built" plaque)
-  more: { label: { ar: 'جميع الجوائز والاعتمادات', en: 'All awards and accreditations' }, path: 'about/awards' } as Cta,
+  more: { label: { ar: 'جميع الجوائز والاعتمادات', en: 'All awards and accreditations' }, path: 'about#awards' } as Cta,
 }
 
 export type ImpactId = 'inpatient' | 'funded' | 'support'
@@ -303,7 +302,7 @@ export const newsCards = {
 export const appPromo = {
   title: { ar: 'تطبيق MyKHCC', en: 'The MyKHCC app' },
   caption: { ar: 'خدماتك الصحية في متناول يدك.', en: 'Your health services, in your hand.' },
-  path: 'app',
+  path: 'app/start',
   appStore: { ar: 'App Store: افتح نسخة التطبيق التجريبية', en: 'App Store: open the demo app' },
   googlePlay: { ar: 'Google Play: افتح نسخة التطبيق التجريبية', en: 'Google Play: open the demo app' },
   phone: { ar: 'شاشة تطبيق مركز الحسين للسرطان: مواعيدي ونتائجي ووصفاتي وخدماتي', en: 'The KHCC app home: appointments, results, prescriptions and services' },

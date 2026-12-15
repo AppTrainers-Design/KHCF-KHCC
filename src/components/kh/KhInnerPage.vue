@@ -27,6 +27,7 @@ const crumbs = computed<Act[]>(() => [...props.page.crumbs, { t: props.page.titl
 const list = computed(() => (props.page.kind === 'list' || props.page.kind === 'form' ? props.page : undefined))
 const grid = computed(() => (props.page.kind === 'grid' ? props.page : undefined))
 const state = computed(() => (props.page.kind === 'state' ? props.page : undefined))
+const check = computed(() => (props.page.kind === 'check' ? props.page : undefined))
 const toneOf = (tone: string) => `tone-${tone}`
 
 useTitle(() => tt(props.page.title))
@@ -34,8 +35,8 @@ watchEffect(() => document.querySelector('meta[name="description"]')?.setAttribu
 </script>
 
 <template>
-  <div class="kh kh-inner" :class="{ 'is-state': state }">
-    <nav class="kh-page crumbs" :aria-label="l('مسار التنقّل', 'Breadcrumb')">
+  <div class="kh kh-inner" :class="{ 'is-state': state || check }">
+    <nav v-if="!page.noCrumbs" class="kh-page crumbs" :aria-label="l('مسار التنقّل', 'Breadcrumb')">
       <ol>
         <li>
           <RouterLink :to="home">{{ l('الرئيسية', 'Home') }}</RouterLink>
@@ -49,7 +50,7 @@ watchEffect(() => document.querySelector('meta[name="description"]')?.setAttribu
     </nav>
 
     <!-- Page title -->
-    <header v-if="!state" class="band">
+    <header v-if="!state && !check" class="band">
       <div class="kh-page band-inner">
         <span class="band-icon"><KhIcon :name="page.icon" :size="28" /></span>
         <div class="band-copy">
@@ -148,9 +149,10 @@ watchEffect(() => document.querySelector('meta[name="description"]')?.setAttribu
     <section v-else-if="state" class="main main--state">
       <div class="state">
         <span class="row-icon" :class="toneOf(state.tone)"><KhIcon :name="page.icon" /></span>
-        <h1 class="state-title">{{ tt(page.title) }}</h1>
-        <p class="state-lede">{{ tt(page.lede) }}</p>
-        <ul class="rows state-rows">
+        <h1 class="state-title" :class="{ compact: state.accent }">{{ tt(page.title) }}</h1>
+        <p v-if="state.accent" class="state-accent">{{ tt(state.accent) }}</p>
+        <p class="state-lede" :class="{ compact: state.accent }">{{ tt(page.lede) }}</p>
+        <ul v-if="state.rows.length" class="rows state-rows">
           <li v-for="(r, i) in state.rows" :key="i">
             <component :is="r.k === 'link' && href(r) ? 'RouterLink' : 'div'" :to="r.k === 'link' ? href(r) : undefined" class="row" :class="r.k">
               <span class="row-icon" :class="toneOf(r.tone)"><KhIcon :name="r.i" /></span>
@@ -163,10 +165,43 @@ watchEffect(() => document.querySelector('meta[name="description"]')?.setAttribu
           </li>
         </ul>
         <p v-if="state.note" class="state-note">{{ tt(state.note) }}</p>
-        <div class="acts state-acts">
-          <RouterLink :to="href(page.acts[1]) ?? home" class="kh-btn kh-btn--primary big">{{ tt(page.acts[1].t) }}</RouterLink>
+        <div class="acts state-acts" :class="{ stacked: state.accent }">
+          <RouterLink :to="href(page.acts[1]) ?? home" class="kh-btn kh-btn--primary" :class="{ big: !state.accent }">{{ tt(page.acts[1].t) }}</RouterLink>
           <RouterLink :to="href(page.acts[0]) ?? home" class="text-link">{{ tt(page.acts[0].t) }}</RouterLink>
         </div>
+      </div>
+    </section>
+
+    <!-- 21–22 · Treatment: a checklist card, then the ways on -->
+    <section v-else-if="check" class="main main--check">
+      <div class="check">
+        <h1 class="check-title">{{ tt(page.title) }}</h1>
+        <p class="check-lede">{{ tt(page.lede) }}</p>
+        <div class="check-card">
+          <ul class="check-items" :class="{ divided: check.divided }">
+            <li v-for="(item, i) in check.items" :key="i" class="check-item">
+              <span class="check-icon"><KhIcon :name="item.i" :size="20" /></span>
+              <span class="check-copy">
+                <span class="check-label">{{ tt(item.label) }}</span>
+                <span class="check-text">{{ tt(item.text) }}</span>
+              </span>
+            </li>
+          </ul>
+          <div class="check-acts">
+            <RouterLink :to="href(page.acts[1]) ?? home" class="kh-btn kh-btn--primary check-primary">{{ tt(page.acts[1].t) }}</RouterLink>
+            <RouterLink :to="href(page.acts[0]) ?? home" class="text-link check-link">{{ tt(page.acts[0].t) }}</RouterLink>
+          </div>
+        </div>
+        <ul v-if="check.choices" class="check-choices">
+          <li v-for="c in check.choices" :key="c.to">
+            <RouterLink :to="href(c) ?? home" class="check-choice">
+              <span class="check-choice-icon"><KhIcon :name="c.i" :size="22" /></span>
+              <span class="check-choice-title">{{ tt(c.t) }}</span>
+              <ChevronLeft :size="18" :stroke-width="2" class="kh-flip check-choice-go" aria-hidden="true" />
+            </RouterLink>
+          </li>
+        </ul>
+        <RouterLink v-if="check.after" :to="href(check.after) ?? home" class="text-link check-after">{{ tt(check.after.t) }}</RouterLink>
       </div>
     </section>
   </div>
@@ -561,6 +596,162 @@ a.row:hover {
   justify-content: center;
 }
 
+/* 21–22 · Treatment: the 850 column on the fog band (Heading, Details card, Choose route). */
+.main--check {
+  max-width: none;
+  background: var(--color-kh-fog);
+}
+.check {
+  display: flex;
+  flex-direction: column;
+  max-width: 850px;
+  margin-inline: auto;
+}
+.check-title {
+  font-size: var(--text-kh-heading-small);
+  line-height: var(--text-kh-heading-small--line-height);
+  font-weight: 700;
+  color: var(--color-kh-ink);
+}
+.check-lede {
+  margin-block-start: 4px;
+  font-size: var(--text-kh-body);
+  line-height: var(--text-kh-body--line-height);
+  color: var(--color-kh-body);
+}
+.check-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-block-start: 20px;
+  padding: 24px 20px;
+  border: 1px solid var(--color-kh-line);
+  border-radius: 20px;
+  background: #fff;
+}
+.check-items {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.check-items.divided {
+  gap: 0;
+}
+.check-items.divided .check-item {
+  padding-block: 16px;
+  border-block-end: 1px solid var(--color-kh-line);
+}
+.check-items.divided .check-item:first-child {
+  padding-block-start: 0;
+}
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.check-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-kh-fog);
+  color: var(--color-kh-primary);
+}
+.check-copy {
+  display: flex;
+  flex-direction: column;
+}
+.check-label {
+  font-size: var(--text-kh-small);
+  line-height: var(--text-kh-small--line-height);
+  color: var(--color-kh-muted);
+}
+.check-text {
+  font-size: var(--text-kh-body);
+  line-height: var(--text-kh-body--line-height);
+  font-weight: 700;
+  color: var(--color-kh-ink);
+}
+.check-acts {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.check-primary {
+  min-height: 48px;
+}
+.check-link {
+  align-self: center;
+}
+.check-choices {
+  display: grid;
+  gap: 12px;
+  margin-block-start: 20px;
+}
+.check-choice {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 80px;
+  padding: 16px 20px;
+  border: 1px solid var(--color-kh-line);
+  border-radius: 20px;
+  background: #fff;
+  color: var(--color-kh-ink);
+  transition: border-color 0.15s;
+}
+.check-choice:hover {
+  border-color: var(--color-kh-primary);
+}
+.check-choice-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-kh-sky);
+  color: var(--color-kh-primary);
+}
+.check-choice-title {
+  flex: 1;
+  font-size: var(--text-kh-emphasis);
+  line-height: var(--text-kh-emphasis--line-height);
+  font-weight: 700;
+}
+.check-choice-go {
+  flex: none;
+  color: var(--color-kh-primary);
+}
+.check-after {
+  align-self: center;
+  margin-block-start: 24px;
+}
+
+/* 105: the compact confirmation, with the campaign line and stacked actions. */
+.state-title.compact {
+  font-size: var(--text-kh-heading-small);
+  line-height: var(--text-kh-heading-small--line-height);
+}
+.state-accent {
+  margin-block-start: -8px;
+  font-size: var(--text-kh-title);
+  line-height: var(--text-kh-title--line-height);
+  font-weight: 700;
+  color: var(--color-kh-primary);
+}
+.state-acts.stacked {
+  flex-direction: column;
+  align-items: center;
+}
+.state-acts.stacked .kh-btn {
+  min-width: 230px;
+  min-height: 48px;
+}
+
 @media (width >= 48rem) {
   .main {
     padding: 40px 32px 48px;
@@ -579,6 +770,25 @@ a.row:hover {
   }
   .state {
     padding: 36px 40px;
+  }
+  .check-title {
+    font-size: var(--text-kh-section);
+    line-height: var(--text-kh-section--line-height);
+  }
+  .check-card {
+    margin-block-start: 24px;
+    padding: 28px 28px 24px;
+  }
+  .check-acts {
+    flex-direction: row;
+    align-items: center;
+    gap: 48px;
+  }
+  .check-primary {
+    min-width: 244px;
+  }
+  .check-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .state-rows {
     align-self: stretch;
@@ -601,6 +811,9 @@ a.row:hover {
   }
   .main {
     padding: 48px 48px;
+  }
+  .main--check {
+    padding-block: 40px 48px;
   }
   .main--list {
     grid-template-columns: minmax(0, 824fr) minmax(0, 448fr);
@@ -637,6 +850,14 @@ a.row:hover {
   }
   .state-rows {
     width: 100%;
+  }
+  .state-title.compact {
+    font-size: var(--text-kh-heading-small);
+    line-height: var(--text-kh-heading-small--line-height);
+  }
+  .state-lede.compact {
+    font-size: var(--text-kh-body);
+    line-height: var(--text-kh-body--line-height);
   }
 }
 @media (width >= 80rem) {

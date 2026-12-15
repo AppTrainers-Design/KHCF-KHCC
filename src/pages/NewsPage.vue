@@ -44,7 +44,7 @@ const lede = { ar: 'من الحملات والفعاليات وبرامج الت
 .courses {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 10px;
+  gap: 20px;
 }
 .item {
   position: relative;

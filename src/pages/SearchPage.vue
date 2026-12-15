@@ -96,7 +96,9 @@ const suggestions = ['زكاة', 'CCI', 'سرطان الثدي', 'تطوع', 'le
   padding: 4px 12px;
   font-weight: 600;
   color: var(--color-ink-900);
-  box-shadow: inset 0 0 0 1px var(--color-stone-600);
+  background: white;
+  border: 1px solid var(--color-kh-line);
+  border-radius: 999px;
 }
 .chip:hover {
   background: var(--color-stone-200);
@@ -109,7 +111,7 @@ const suggestions = ['زكاة', 'CCI', 'سرطان الثدي', 'تطوع', 'le
 }
 .list {
   display: grid;
-  gap: 10px;
+  gap: 16px;
   margin-top: 12px;
 }
 .row {

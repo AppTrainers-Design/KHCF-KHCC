@@ -122,7 +122,7 @@ const { to } = useDoor()
   object-fit: contain;
 }
 
-@media (width >= 64rem) {
+@media (width >= 48rem) {
   .about {
     flex-direction: row;
     align-items: flex-start;
@@ -171,5 +171,11 @@ const { to } = useDoor()
     height: 20px;
     margin-top: -10px;
   }
+}
+
+@media (48rem <= width < 64rem) {
+  .about { padding: 36px 32px; gap: 24px; align-items: center; }
+  .title { font-size: 1.5rem; line-height: 1.5; }
+  .points { gap: 8px; }
 }
 </style>

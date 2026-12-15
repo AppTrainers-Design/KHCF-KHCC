@@ -11,6 +11,8 @@ import { erp, type Quote } from '@/services/erp'
 import { useFlows } from '@/services/flows'
 import type { Member } from '@/stores/usePolicies'
 import type { PayMethod } from '@/stores/useTransactions'
+import KhCciLanding from '@/components/kh/KhCciLanding.vue'
+import KhPageFaq from '@/components/kh/KhPageFaq.vue'
 import PageHero from '@/components/page/PageHero.vue'
 import RelatedLinks from '@/components/page/RelatedLinks.vue'
 
@@ -21,7 +23,7 @@ import RelatedLinks from '@/components/page/RelatedLinks.vue'
  */
 const router = useRouter()
 const { l, num, price, isAr } = useLocalized()
-const { to, channel } = useDoor()
+const { to, channel, app } = useDoor()
 const { start, pay } = useFlows()
 const explain = useServiceError()
 useTitle(() => l('تأمين CCI', 'CCI cover'))
@@ -113,6 +115,18 @@ async function enrol() {
     busy.value = false
   }
 }
+const quotePanel = ref<HTMLElement>()
+const quoteOpen = ref(false)
+async function showQuote() {
+  quoteOpen.value = true
+  await nextTick()
+  quotePanel.value?.focus()
+}
+const webFaq = [
+  { label: { ar: 'كيف أعرف تكلفة الاشتراك؟', en: 'How much does membership cost?' }, path: 'cci/individuals', action: { ar: 'تغطية الأفراد', en: 'Individual cover' } },
+  { label: { ar: 'ما الفرق بين الاشتراك الفردي والجماعي؟', en: 'What is the difference between individual and group membership?' }, path: 'cci/companies', action: { ar: 'تغطية الشركات', en: 'Corporate cover' } },
+  { label: { ar: 'كيف أتابع طلب التجديد؟', en: 'How can I track my renewal?' }, path: 'track', action: { ar: 'متابعة الطلب', en: 'Track your request' } },
+]
 const arrow = () => (isAr.value ? ArrowLeft : ArrowRight)
 const title = { ar: 'تأمين رعاية مرضى السرطان CCI', en: 'Cancer Care Insurance (CCI)' }
 const lede = {
@@ -127,9 +141,10 @@ const faq = computed(() => [
 </script>
 
 <template>
-  <PageHero :title="title" :lede="lede" />
-
-  <section class="container-page body">
+  <div :class="{ 'kh kh-main-page checkout-page web-cci': !app }">
+  <PageHero v-if="app" :title="title" :lede="lede" />
+  <KhCciLanding v-else @quote="showQuote" />
+  <section v-show="app || quoteOpen" ref="quotePanel" tabindex="-1" :class="app ? 'container-page body' : 'kh-main-container body'">
     <div class="courses">
       <div class="main">
         <!-- Step 1: who to cover -->
@@ -246,6 +261,8 @@ const faq = computed(() => [
       </aside>
     </div>
   </section>
+  <KhPageFaq v-if="!app" :questions="webFaq" />
+  </div>
 </template>
 
 <style scoped>
@@ -328,7 +345,8 @@ const faq = computed(() => [
   margin-top: 20px;
   padding: 18px;
   background: var(--color-stone-50);
-  box-shadow: inset 0 0 0 1px var(--color-stone-400);
+  border: 1px solid var(--color-kh-line);
+  border-radius: var(--radius-kh-12);
 }
 table {
   width: 100%;
@@ -384,19 +402,20 @@ td {
   }
 }
 .method {
+  border-radius: var(--radius-kh-12);
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 52px;
   padding: 10px 14px;
-  background: var(--color-stone-50);
+  background: white;
   border: 1px solid var(--color-stone-400);
   font-weight: 600;
   cursor: pointer;
 }
 .method.on {
-  border-color: var(--color-brand-700);
-  box-shadow: inset 0 0 0 1px var(--color-brand-700);
+  border-color: var(--color-kh-primary);
+  background: var(--color-kh-fog);
 }
 .method input,
 .check input {
@@ -434,4 +453,7 @@ td {
   line-height: 1.75;
   color: var(--color-ink-700);
 }
+
+.web-cci { background: #fff; }
+.web-cci .body { padding-block: 40px; margin-block: 0; scroll-margin-block-start: 110px; }
 </style>

@@ -32,6 +32,7 @@ export interface Transaction {
   tribute?: { kind: 'honour' | 'memory'; name: string; message: string; notify: string }
   patientCase?: string
   payMethod?: PayMethod
+  reviewMethod?: 'card' | 'efawateercom' | 'cliq'
   billNo?: string
   gatewayRef?: string
   bankRef?: string
