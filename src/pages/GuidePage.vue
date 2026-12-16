@@ -69,7 +69,7 @@ function reset() {
         <div><label for="evidence-status">{{ l('الحالة', 'Status') }}</label><select id="evidence-status" v-model="status" class="field"><option value="">{{ l('كل الحالات', 'All statuses') }}</option><option v-for="(item, key) in statuses" :key="key" :value="key">{{ item }}</option></select></div>
       </form>
       <p class="mt-3 text-sm" aria-live="polite">{{ l(`${num(evidence.length)} نتيجة`, `${num(evidence.length)} results`) }}</p>
-      <div class="table">
+      <div class="evidence-scroll">
         <table>
           <thead><tr><th v-if="indexed" scope="col">{{ l('رقم المتطلب', 'Requirement ID') }}</th><th scope="col">{{ l('المجال', 'Domain') }}</th><th scope="col">{{ l('القدرة', 'Capability') }}</th><th scope="col">{{ l('الحالة', 'Status') }}</th><th scope="col">{{ l('الدليل', 'Evidence') }}</th></tr></thead>
           <tbody><tr v-for="(row, index) in evidence" :key="row.requirementId ?? index">
@@ -102,7 +102,7 @@ function reset() {
 .credentials dd { margin-bottom: 8px; }
 .filters { margin-top: 16px; }
 .filters label { display: block; margin-bottom: 5px; font-weight: 600; }
-.table { overflow-x: auto; margin-top: 8px; }
+.evidence-scroll { overflow-x: auto; margin-top: 8px; }
 table { width: 100%; border-collapse: collapse; font-size: 15px; }
 thead { background: var(--color-kh-fog); color: var(--color-kh-primary); }
 tbody tr:hover { background: var(--color-kh-fog); }

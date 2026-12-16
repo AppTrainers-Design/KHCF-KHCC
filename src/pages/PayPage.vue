@@ -67,7 +67,7 @@ const what = computed(() => (tx.value ? t(`tx.type.${tx.value.type}`) : ''))
 
 <template>
   <div :class="{ 'kh kh-main-page checkout-page web-pay': !app }">
-  <KhBreadcrumbs v-if="!app" :current="{ ar: 'المراجعة والدفع', en: 'Review and payment' }" :parents="[{ label: { ar: 'التبرّع والدعم', en: 'Donate and support' }, path: 'donate' }]" />
+  <KhBreadcrumbs v-if="!app" :current="{ ar: 'المراجعة والدفع', en: 'Review and payment' }" :parents="tx?.type === 'donation' ? [{ label: { ar: 'التبرّع والدعم', en: 'Donate and support' }, path: 'donate' }] : tx ? [{ label: { ar: 'تأمين رعاية', en: 'Care insurance' }, path: 'cci' }] : []" />
   <section :class="app ? 'container-page wrap' : 'kh-main-container wrap'">
     <div v-if="!tx" class="stone stone--pale p-8">
       <h1 class="text-[1.35rem] font-bold">{{ l('لا توجد معاملة بهذا الرقم', 'No transaction with this reference') }}</h1>

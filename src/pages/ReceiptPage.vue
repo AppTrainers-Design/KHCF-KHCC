@@ -59,7 +59,7 @@ async function resend(channel: 'sms' | 'email' | 'whatsapp') {
 
 <template>
   <div :class="{ 'kh kh-main-page checkout-page web-receipt': !app }">
-  <KhBreadcrumbs v-if="!app" class="no-print" :current="{ ar: 'إيصال التبرّع', en: 'Donation receipt' }" />
+  <KhBreadcrumbs v-if="!app" class="no-print" :current="r?.type === 'donation' ? { ar: 'إيصال التبرّع', en: 'Donation receipt' } : { ar: 'إيصال رسمي', en: 'Official receipt' }" />
   <section :class="app ? 'container-page wrap' : 'kh-main-container wrap'">
     <div v-if="!r" class="stone stone--pale p-8">
       <h1 class="text-[1.35rem] font-bold">{{ l('لا يوجد إيصال بهذا الرقم', 'No receipt with this number') }}</h1>
