@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { patientSession } from '@/services/patientSession'
 import { computed, ref } from 'vue'
 import { ArrowLeft, Bell, CircleHelp, LogOut, Search, UserRound } from 'lucide-vue-next'
 import { useDoor } from '@/composables/useDoor'
@@ -47,7 +48,7 @@ const current = (key: NavKey) => (props.active === key ? 'page' : undefined)
         </RouterLink>
         <ul class="pt-side-nav pt-side-nav--end">
           <li><RouterLink :to="go('account')" :aria-current="current('settings')"><UserRound :size="20" aria-hidden="true" />{{ tx(shell.settings) }}</RouterLink></li>
-          <li><RouterLink :to="go('sign-in')"><LogOut class="kh-flip" :size="20" aria-hidden="true" />{{ tx(shell.signOut) }}</RouterLink></li>
+          <li><RouterLink :to="go('sign-in')" @click.capture="patientSession.end()"><LogOut class="kh-flip" :size="20" aria-hidden="true" />{{ tx(shell.signOut) }}</RouterLink></li>
         </ul>
       </div>
       </div>
@@ -70,7 +71,7 @@ const current = (key: NavKey) => (props.active === key ? 'page' : undefined)
           </div>
           <RouterLink :to="to(khTarget('65:1556') ?? 'search')" class="pt-tool pt-tool--wide" :aria-label="tx(shell.search)"><Search :size="19" aria-hidden="true" /></RouterLink>
           <RouterLink :to="contact" class="pt-tool pt-tool--narrow" :aria-label="tx(shell.help)"><CircleHelp :size="20" aria-hidden="true" /></RouterLink>
-          <RouterLink :to="go('sign-in')" class="pt-tool pt-tool--narrow" :aria-label="tx(shell.signOut)"><LogOut class="kh-flip" :size="20" aria-hidden="true" /></RouterLink>
+          <RouterLink :to="go('sign-in')" @click.capture="patientSession.end()" class="pt-tool pt-tool--narrow" :aria-label="tx(shell.signOut)"><LogOut class="kh-flip" :size="20" aria-hidden="true" /></RouterLink>
           <RouterLink :to="switchLocale" class="pt-tool pt-lang" :lang="l('en', 'ar')">{{ l('EN', 'ع') }}</RouterLink>
           <RouterLink :to="go('account')" class="pt-user">
             <img :src="noor" alt="" width="38" height="38" />

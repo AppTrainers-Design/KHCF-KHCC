@@ -1,3 +1,4 @@
+import { patientSession } from '@/services/patientSession'
 import { nextTick } from 'vue'
 import { createRouter, createWebHashHistory, type RouteLocationNormalized } from 'vue-router'
 import { i18n, setLocale, type Locale } from '@/i18n'
@@ -87,6 +88,19 @@ export const router = createRouter({
 router.beforeEach((to) => {
   const locale = ((to.params.locale as string) || 'ar') as Locale
   setLocale(locale)
+  if (to.name === 'patient-portal') {
+    const rest = to.params.view
+    const view = (Array.isArray(rest) ? rest.join('/') : rest ?? '').replace(/\/$/, '')
+    const base = `/${locale}/khcc/patients/portal`
+    const auth = ['sign-in', 'register', 'verify'].includes(view)
+    if (patientSession.active && auth) return { path: base, replace: true }
+    if (!patientSession.active && !auth) {
+      return { path: base + '/sign-in', query: view ? { next: view } : {} }
+    }
+    if (view === 'verify' && !patientSession.pending) {
+      return { path: base + '/sign-in', query: to.query, replace: true }
+    }
+  }
   if (to.name === 'page' || to.name === 'khcf-home' || to.meta.portal || (to.meta.khPath && to.name !== 'khcc-home')) {
     const path = to.path.replace(/^\/(ar|en)\//, '').replace(/\/$/, '')
     const target = redirectTarget(path)

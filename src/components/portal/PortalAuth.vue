@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { patientSession } from '@/services/patientSession'
+import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, ShieldCheck } from 'lucide-vue-next'
 import { useDoor } from '@/composables/useDoor'
 import { useLocalized } from '@/composables/useLocalized'
 import { useTitle } from '@/composables/useTitle'
-import { auth, portalPath } from '@/data/khPortal'
+import { auth, isPortalView, portalPath } from '@/data/khPortal'
 import logo from '@/assets/brand/khcf-khcc-logo.png'
 import building from '@/assets/portal/khcc-building.jpg'
 import phone from '@/assets/portal/verify-phone.jpg'
@@ -15,6 +16,8 @@ import '@/styles/kh-portal.css'
 /** Figma 91 · تسجيل الدخول, 69 · إنشاء حساب, 70 · التحقّق من الحساب: the card beside a photograph. */
 const props = defineProps<{ mode: 'sign-in' | 'register' | 'verify' }>()
 const router = useRouter()
+const route = useRoute()
+const authLink = (view: 'sign-in' | 'register' | 'verify') => ({ path: to(portalPath(view)), query: route.query })
 const { to } = useDoor()
 const { tx, l } = useLocalized()
 const copy = computed(() => (props.mode === 'sign-in' ? auth.signIn : props.mode === 'register' ? auth.register : auth.verify))
@@ -22,7 +25,14 @@ const photo = computed(() => ({ 'sign-in': building, register: doctor, verify: p
 useTitle(() => tx(copy.value.title))
 
 function submit() {
-  router.push(to(portalPath(props.mode === 'verify' ? '' : 'verify')))
+  if (props.mode !== 'verify') {
+    patientSession.begin()
+    return router.push(authLink('verify'))
+  }
+  if (!patientSession.pending) return router.replace(authLink('sign-in'))
+  patientSession.complete()
+  const next = route.query.next
+  return router.replace(to(portalPath(typeof next === 'string' && isPortalView(next) ? next : '')))
 }
 </script>
 
@@ -47,7 +57,7 @@ function submit() {
           </label>
           <p class="pt-note"><ShieldCheck :size="16" aria-hidden="true" />{{ tx(auth.signIn.note) }}</p>
           <button type="submit" class="pt-btn pt-btn--primary pt-btn--block auth-submit">{{ tx(auth.signIn.submit) }}</button>
-          <p class="auth-switch">{{ tx(auth.signIn.noAccount) }} <RouterLink :to="to(portalPath('register'))">{{ tx(auth.signIn.create) }}</RouterLink></p>
+          <p class="auth-switch">{{ tx(auth.signIn.noAccount) }} <RouterLink :to="authLink('register')">{{ tx(auth.signIn.create) }}</RouterLink></p>
         </form>
 
         <form v-else-if="mode === 'register'" class="auth-form" @submit.prevent="submit">
@@ -58,7 +68,7 @@ function submit() {
           </div>
           <p class="pt-note"><ShieldCheck :size="16" aria-hidden="true" />{{ tx(auth.register.note) }}</p>
           <button type="submit" class="pt-btn pt-btn--primary pt-btn--block auth-submit">{{ tx(auth.register.submit) }}</button>
-          <p class="auth-switch">{{ tx(auth.register.haveAccount) }} <RouterLink :to="to(portalPath('sign-in'))">{{ tx(auth.register.signIn) }}</RouterLink></p>
+          <p class="auth-switch">{{ tx(auth.register.haveAccount) }} <RouterLink :to="authLink('sign-in')">{{ tx(auth.register.signIn) }}</RouterLink></p>
         </form>
 
         <form v-else class="auth-form" @submit.prevent="submit">
@@ -77,7 +87,7 @@ function submit() {
           </div>
           <p class="pt-note"><ShieldCheck :size="16" aria-hidden="true" />{{ tx(auth.verify.note) }}</p>
           <button type="submit" class="pt-btn pt-btn--primary pt-btn--block auth-submit">{{ tx(auth.verify.submit) }}</button>
-          <p class="auth-switch"><RouterLink :to="to(portalPath('sign-in'))">{{ tx(auth.verify.change) }}</RouterLink></p>
+          <p class="auth-switch"><RouterLink :to="authLink('sign-in')">{{ tx(auth.verify.change) }}</RouterLink></p>
         </form>
       </section>
       <img class="pt-photo auth-photo" :src="photo" alt="" width="610" height="678" />
