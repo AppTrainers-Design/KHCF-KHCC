@@ -181,7 +181,6 @@ p {color:#374762}
 .campaigns .item img {width:84px;height:72px}
 .campaigns .item:has(img) {padding:12px}
 .start p {margin-top:8px}
-.home article img {object-position:50% 42%}
 .action {width:100%;min-height:56px;padding:8px;justify-content:center;gap:10px;border-radius:10px;background:var(--blue);color:white;font-size:21px}
 .gold {background:#e8bd48;color:#101e38}
 .item {gap:10px;min-height:78px;border:var(--line);border-radius:16px;padding:12px 14px;color:#101e38;text-align:start}
@@ -192,7 +191,7 @@ p {color:#374762}
 :dir(ltr) .arrow {transform:scaleX(-1)}
 article,.summary {display:grid;gap:12px;background:var(--fog);padding:18px;border-radius:16px}
 .home article {padding:12px;gap:8px}
-.home article img {height:132px}
+.home article img {height:auto;min-height:132px;aspect-ratio:12/5;object-position:center top}
 .home .line {margin-top:4px}
 .pick {display:flex;gap:10px}
 .pick button {flex:1;border:var(--line);border-radius:10px;min-height:48px}
