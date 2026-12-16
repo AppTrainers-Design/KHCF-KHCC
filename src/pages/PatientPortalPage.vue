@@ -59,7 +59,7 @@ const screen = computed(() => (isPortalView(view.value) ? SCREENS[view.value] : 
 
 <template>
   <template v-if="screen">
-    <PortalShell v-if="screen.nav" :active="screen.nav" :focus="view.startsWith('requests/')" :foot="view.startsWith('requests/') || view === 'account'">
+    <PortalShell v-if="screen.nav" :active="screen.nav">
       <component :is="screen.component" :key="view" v-bind="screen.props" />
     </PortalShell>
     <component :is="screen.component" v-else :key="view" v-bind="screen.props" />

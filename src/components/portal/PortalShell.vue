@@ -11,8 +11,7 @@ import logo from '@/assets/brand/khcf-khcc-logo.png'
 import noor from '@/assets/portal/patient-noor.jpg'
 
 /** Figma portal frame: the navy sidebar and white top bar around every signed-in screen. */
-/** focus: the request flow, whose 834 and 390 frames drop the records pills; foot: the three links those frames end with */
-const props = defineProps<{ active: NavKey; focus?: boolean; foot?: boolean }>()
+const props = defineProps<{ active: NavKey }>()
 const { to, switchLocale } = useDoor()
 const { tx, l } = useLocalized()
 const go = (view: string) => to(portalPath(view))
@@ -34,7 +33,7 @@ const current = (key: NavKey) => (props.active === key ? 'page' : undefined)
       <p class="pt-side-label">{{ tx(shell.portal) }}</p>
       <nav :aria-label="tx(shell.portal)">
         <ul class="pt-side-nav">
-          <li v-for="item in shell.nav" :key="item.key">
+          <li v-for="item in [...primary, ...records]" :key="item.key">
             <RouterLink :to="go(item.view)" :aria-current="current(item.key)">
               <PortalIcon :name="item.icon" :size="20" />{{ tx(item.label) }}
             </RouterLink>
@@ -73,7 +72,7 @@ const current = (key: NavKey) => (props.active === key ? 'page' : undefined)
           <RouterLink :to="contact" class="pt-tool pt-tool--narrow" :aria-label="tx(shell.help)"><CircleHelp :size="20" aria-hidden="true" /></RouterLink>
           <RouterLink :to="go('sign-in')" @click.capture="patientSession.end()" class="pt-tool pt-tool--narrow" :aria-label="tx(shell.signOut)"><LogOut class="kh-flip" :size="20" aria-hidden="true" /></RouterLink>
           <RouterLink :to="switchLocale" class="pt-tool pt-lang" :lang="l('en', 'ar')">{{ l('EN', 'ع') }}</RouterLink>
-          <RouterLink :to="go('account')" class="pt-user">
+          <RouterLink :to="go('account')" class="pt-user" :aria-current="current('settings')" :aria-label="tx(shell.settings)">
             <img :src="noor" alt="" width="38" height="38" />
             <span><strong>{{ tx(shell.user) }}</strong><small>{{ tx(shell.userKind) }}</small></span>
           </RouterLink>
@@ -84,14 +83,14 @@ const current = (key: NavKey) => (props.active === key ? 'page' : undefined)
         <ul class="pt-pills-main">
           <li v-for="item in primary" :key="item.key"><RouterLink :to="go(item.view)" :aria-current="current(item.key)">{{ tx(item.label) }}</RouterLink></li>
         </ul>
-        <ul v-if="!focus" class="pt-pills-records">
+        <ul class="pt-pills-records">
           <li v-for="item in records" :key="item.key"><RouterLink :to="go(item.view)" :aria-current="current(item.key)">{{ tx(item.label) }}</RouterLink></li>
         </ul>
       </nav>
 
       <div class="pt-content">
         <slot />
-        <nav v-if="foot" class="pt-foot" :aria-label="l('روابط الموقع', 'Site links')">
+        <nav class="pt-foot" :aria-label="l('روابط الموقع', 'Site links')">
           <RouterLink :to="to(khTarget('51:1520') ?? 'khcc/doctors')">{{ tx(shell.foot[0]) }}</RouterLink>
           <RouterLink :to="to(khTarget('65:1580') ?? '')">{{ tx(shell.foot[1]) }}</RouterLink>
           <RouterLink :to="to('')">{{ tx(shell.foot[2]) }}</RouterLink>

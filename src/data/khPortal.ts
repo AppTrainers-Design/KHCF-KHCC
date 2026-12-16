@@ -58,7 +58,7 @@ export const shell = {
     { key: 'requests', label: t('طلباتي', 'My requests'), icon: 'ClipboardList', view: 'requests' },
     { key: 'documents', label: t('وثائقي', 'My documents'), icon: 'Folder', view: 'documents' },
   ] as { key: NavKey; label: L10n; icon: string; view: PortalView }[],
-  /** On phones and tablets the four main destinations lead, the medical records follow. */
+  /** The four main destinations lead, the medical records follow. */
   primary: ['home', 'requests', 'appointments', 'documents'] as NavKey[],
   help: t('تحتاج مساعدة؟', 'Need help?'),
   helpLink: t('تواصل مع المركز', 'Contact the Center'),
