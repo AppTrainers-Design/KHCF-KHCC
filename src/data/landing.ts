@@ -1,4 +1,5 @@
 import type { L10n } from '@/composables/useLocalized'
+import { KH_PORTAL } from '@/data/site'
 
 /**
  * Copy for the joint KHCF + KHCC home, from the "01 · Homepage / KHCF + KHCC" frame of the
@@ -300,10 +301,14 @@ export const newsCards = {
 
 /** Figma 17 · MyKHCC. No store listing exists for the demo, so both badges open the in-browser app. */
 export const appPromo = {
-  title: { ar: 'تطبيق MyKHCC', en: 'The MyKHCC app' },
-  caption: { ar: 'خدماتك الصحية في متناول يدك.', en: 'Your health services, in your hand.' },
-  path: 'app/start',
-  appStore: { ar: 'App Store: افتح نسخة التطبيق التجريبية', en: 'App Store: open the demo app' },
-  googlePlay: { ar: 'Google Play: افتح نسخة التطبيق التجريبية', en: 'Google Play: open the demo app' },
-  phone: { ar: 'شاشة تطبيق مركز الحسين للسرطان: مواعيدي ونتائجي ووصفاتي وخدماتي', en: 'The KHCC app home: appointments, results, prescriptions and services' },
+  identity: { ar: 'تطبيق MyKHCC', en: 'The MyKHCC app' },
+  title: { ar: 'رعايتك في متناول يدك', en: 'Your care at your fingertips' },
+  caption: {
+    ar: 'تابع مواعيدك ونتائج فحوصاتك وتقاريرك الطبية من مكان واحد.',
+    en: 'Track your appointments, test results and medical reports in one place.',
+  },
+  path: KH_PORTAL.path,
+  appStore: { ar: 'App Store: افتح بوابة المرضى التجريبية', en: 'App Store: open the patient portal demo' },
+  googlePlay: { ar: 'Google Play: افتح بوابة المرضى التجريبية', en: 'Google Play: open the patient portal demo' },
+  phone: { ar: 'شاشات تطبيق MyKHCC للمواعيد ونتائج المختبر وبوابة المريض', en: 'MyKHCC appointments, lab results and patient portal' },
 }

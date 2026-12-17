@@ -28,7 +28,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
-  <header class="site-header kh vt-header">
+  <header class="site-header kh vt-header" :class="{ home: route.name === 'home' }">
     <div class="kh-page bar">
       <RouterLink :to="to('')" class="brand" :aria-label="`${t('brand.khcf')} · ${t('brand.khcc')} · ${t('brand.home')}`">
         <img :src="logo" alt="" width="376" height="72" />
@@ -80,7 +80,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           <li v-for="item in KH_NAV" :key="item.path">
             <RouterLink :to="to(item.path)" class="menu-link">{{ tx(item.label) }}</RouterLink>
           </li>
-          <li>
+          <li v-if="route.name === 'home'">
+            <RouterLink :to="switchLocale" class="menu-link">{{ t('lang.label') }}</RouterLink>
+          </li>
+          <li v-else>
             <RouterLink :to="to('account')" class="menu-link">{{ t('nav.account') }}</RouterLink>
           </li>
         </ul>
@@ -224,6 +227,22 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 /* Desktop: Web / Header / Desktop, 1440 × 68 on 96px margins; the links share the free space evenly. */
 .account { display: none; }
+.home .account {
+  display: inline-grid;
+  color: var(--color-kh-primary);
+  border-color: #cfe4ff;
+  background: #edf5ff;
+}
+@media (width < 72rem) {
+  .home .lang { display: none; }
+  .home .search { order: -1; }
+  .home .portal { order: -2; }
+}
+@media (width < 48rem) {
+  .home .brand img { width: min(41vw, 166px); }
+  .home .tools { gap: 0; }
+  .home .account { width: 40px; height: 40px; }
+}
 @media (width >= 48rem) {
   .account { display: inline-grid; }
 }
